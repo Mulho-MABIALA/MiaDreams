@@ -98,8 +98,8 @@ router.post('/', (req, res) => {
         `git -C "${APP_ROOT}" reset --hard origin/main`,
         // Installer les dépendances backend si nécessaire (nouveaux packages)
         `cd "${APP_ROOT}/backend" && ${npm} install --prefer-offline 2>&1`,
-        // Installer les dépendances frontend si nécessaire + rebuilder
-        `cd "${APP_ROOT}/frontend" && ${npm} install --prefer-offline 2>&1 && ${npm} run build 2>&1`,
+        // Idem frontend + rebuild (--include=dev : Vite est omis par npm si NODE_ENV=production)
+        `cd "${APP_ROOT}/frontend" && ${npm} install --include=dev --prefer-offline 2>&1 && ${npm} run build 2>&1`,
     ].join(' && ');
 
     log(`Commandes : ${commands}`);

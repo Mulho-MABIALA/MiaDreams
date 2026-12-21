@@ -30,7 +30,7 @@ const PLATFORMS = ['Instagram', 'Facebook', 'TikTok', 'YouTube', 'LinkedIn', 'Tw
 
 export default function AdminSettings() {
     const { refetchSettings } = useApp();
-    const [company, setCompany]     = useState({ name: '', tagline: '', email: '', phone: '', whatsapp: '', address: '', shop_delivery: '', shop_payment: '' });
+    const [company, setCompany]     = useState({ name: '', tagline: '', email: '', phone: '', whatsapp: '', address: '', shop_delivery: '', shop_payment: '', maps_url: '' });
     const [social, setSocial]       = useState([]);
     const [logoFile, setLogoFile]   = useState(null);
     const [logoPreview, setLogoPreview] = useState(null);
@@ -78,7 +78,7 @@ export default function AdminSettings() {
         try {
             const fd = new FormData();
             // Envoyer tous les champs non vides
-            ['name', 'tagline', 'email', 'phone', 'whatsapp', 'address', 'shop_delivery', 'shop_payment'].forEach(k => {
+            ['name', 'tagline', 'email', 'phone', 'whatsapp', 'address', 'shop_delivery', 'shop_payment', 'maps_url'].forEach(k => {
                 if (company[k] !== undefined && company[k] !== null) fd.append(k, company[k]);
             });
             if (logoFile) fd.append('logo', logoFile);
@@ -201,6 +201,12 @@ export default function AdminSettings() {
                                 placeholder="Abidjan, Côte d'Ivoire" />
                         </Field>
                     </div>
+
+                    <Field label="Lien Google Maps" hint="Lien de votre fiche Google — bouton « Voir sur Google Maps » de la page d'accueil">
+                        <input className={inp} value={company.maps_url || ''}
+                            onChange={e => setCompany(p => ({ ...p, maps_url: e.target.value }))}
+                            placeholder="https://maps.app.goo.gl/…" />
+                    </Field>
 
                     {/* Boutique — textes affichés aux clients */}
                     <div className="pt-1">

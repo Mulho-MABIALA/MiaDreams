@@ -33,7 +33,7 @@ export default function Search() {
             {/* HERO */}
             <div className="bg-[#0d0d0d] border-b border-gold/8 pt-16 pb-10">
                 <div className="max-w-2xl mx-auto px-6">
-                    <span className="eyebrow justify-center mb-4">{t('search_eyebrow')}</span>
+                    <h1 className="eyebrow justify-center mb-4">{t('search_eyebrow')}</h1>
                     <form onSubmit={handleSearch} className="flex items-center gap-4 border-b border-white/15 pb-4 focus-within:border-gold/40 transition-colors">
                         <svg className="w-5 h-5 text-gold/40 flex-shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
                         <input type="text" value={input} onChange={e => setInput(e.target.value)}

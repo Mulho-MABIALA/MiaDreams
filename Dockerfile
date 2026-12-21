@@ -16,6 +16,8 @@ RUN cd backend && npm install --omit=dev
 
 COPY backend/ ./backend/
 COPY public/ ./public/
+# Textes de l'accueil, lus par le rendu SEO du serveur
+COPY frontend/src/content/ ./frontend/src/content/
 COPY --from=frontend-builder /build/frontend/dist ./frontend/dist
 
 EXPOSE 5000

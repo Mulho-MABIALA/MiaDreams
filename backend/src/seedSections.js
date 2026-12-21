@@ -77,7 +77,7 @@ const HOME_UNIVERS = [
         subtitle: '03',
         title:    'Fashion Program',
         content:  'Notre programme de formation',
-        cta_href: '/fashionProgram',
+        cta_href: '/programmes/fashion-program',
         image:    '/img/index/home-image4.jpg',
     },
 ];
@@ -123,17 +123,48 @@ const HOME_BLOG_BANNER = [
 const APROPOS_HISTOIRE = [
     {
         page: 'apropos', type: 'histoire', order: 1, is_active: true,
-        subtitle: 'Depuis 2018',
+        subtitle: 'Depuis 2011',
         title:    'NOTRE HISTOIRE',
-        content:  "MIA DREAMS & CO est une startup sénégalaise qui diffuse l'ensemble de la richesse culturelle du continent africain à travers la mode, le style et l'entrepreneuriat.\n\nFondée à Dakar, notre maison de mode incarne un univers contemporain africain. Notre savoir-faire dans l'industrie textile est empreint de valeurs vertueuses, tout en embrassant l'innovation numérique.",
+        content:  "MIA DREAMS & CO est une maison de mode africaine née à Paris en 2011, développée à Dakar et aujourd'hui installée à Abidjan.\n\nDe la fibre à la cliente, nous accompagnons la filière mode africaine à travers nos collections, nos formations et nos programmes.",
     },
 ];
 
-const APROPOS_STATS = [
-    { page: 'apropos', type: 'stat', order: 1, is_active: true, subtitle: '5+', title: "Années d'expérience" },
-    { page: 'apropos', type: 'stat', order: 2, is_active: true, subtitle: '4',  title: 'Marques & offres' },
-    { page: 'apropos', type: 'stat', order: 3, is_active: true, subtitle: '100+', title: 'Clients satisfaits' },
+const CHIFFRES_CLES = [
+    { subtitle: '2011',   title: 'Née à Paris' },
+    { subtitle: '3 pays', title: "France, Sénégal, Côte d'Ivoire" },
+    { subtitle: '160+',   title: 'Personnes formées et accompagnées' },
+    { subtitle: '15+',    title: 'Partenaires institutionnels' },
 ];
+const APROPOS_STATS = CHIFFRES_CLES.map((s, i) => ({ page: 'apropos', type: 'stat',      order: i + 1, is_active: true, ...s }));
+const HOME_STATS    = CHIFFRES_CLES.map((s, i) => ({ page: 'home',    type: 'home_stat', order: i + 1, is_active: true, ...s }));
+
+// Frise « Notre histoire » — étapes du cahier des charges du 19/12/2026.
+// Photos et textes détaillés à compléter dans Admin → Pages Dynamiques → À Propos.
+const APROPOS_FRISE = [
+    ['Paris',     'Les débuts',                       'UFAPES et Miss African Beauty.'],
+    ['2011',      'Lancement de Mia Dreams',          'Premières créations, confectionnées au Bénin.'],
+    ['2013',      'Atelier de confection à Dakar',    ''],
+    ['2015',      "Boutique Mia Dreams à la Goutte d'Or", 'Diplôme ESS, Cigales, prix ESSEC Fashion Show.'],
+    ['2016',      'Prix du Jeune Manager Africain',   ''],
+    ['Dakar',     'Incubation au CTIC Dakar',         'Ma Petite Robe en Wax (VivaTech).'],
+    ['Afrique',   'Rayonnement international',        'Création Africa au Nigeria, CANEX en Égypte, Femmpact au Maroc, Open Startup en Tunisie.'],
+    ['2023',      'Fashion Program',                  'Programme Réussir au Sénégal (GIZ), Design Ton Bubu (British Council), formation So Fatoo.'],
+    ['2023',      'Installation à Abidjan',           'FEPAA et Galerie Kuumba.'],
+    ['2024',      'PACAO-Sénégal',                    ''],
+    ['2025',      'MIA For Startup',                  ''],
+    ['2026',      'Le hub « de la fibre à la cliente »', ''],
+].map(([subtitle, title, content], i) => ({ page: 'apropos', type: 'frise', order: i + 1, is_active: true, subtitle, title, content }));
+
+// ─── CONFIDENTIALITÉ ET MENTIONS LÉGALES ──────────────────────────────────────
+// Modifiable dans Admin → Pages Dynamiques → Confidentialité.
+const LEGAL_BLOCS = [
+    ['Éditeur du site', "Le site mia-dreams.com est édité par Mia Dreams & Co, Cité Promogim, Bingerville, Abidjan, Côte d'Ivoire.\nContact : contact@mia-dreams.com — +225 07 77 27 45 60."],
+    ['Données que nous collectons', "Nous collectons uniquement les informations que vous saisissez dans nos formulaires :\n• Contact et réservation : nom, e-mail, téléphone et message.\n• Newsletter : e-mail.\n• Téléchargement de catalogues ou de rapports : e-mail et, selon le formulaire, nom, prénom, WhatsApp, ville, pays, profession et motif.\n• Témoignages : nom, rôle, entreprise, note et texte. Seuls votre prénom, votre rôle, votre note et votre texte sont publiés, après validation.\n• Commandes : coordonnées, adresse de livraison et contenu de la commande.\n• Inscriptions aux programmes : nom, e-mail, téléphone et message."],
+    ['Utilisation de vos données', "Vos données servent à répondre à vos demandes, traiter vos commandes et inscriptions, organiser vos rendez-vous et vous envoyer notre newsletter. L'e-mail indiqué dans nos formulaires de contact, de réservation, de commande et de téléchargement peut être ajouté à la liste de la newsletter. Vos données ne sont pas vendues."],
+    ['Paiement en ligne', "Les paiements en ligne sont réalisés sur la page sécurisée de notre prestataire de paiement. Le site n'enregistre pas vos numéros de carte bancaire."],
+    ['Cookies et stockage local', "Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Il conserve seulement sur votre appareil des informations techniques : le contenu de votre panier, la session d'administration et la fermeture de la fenêtre newsletter. La carte Google Maps et les vidéos YouTube intégrées à certaines pages sont fournies par Google, qui applique ses propres règles."],
+    ['Vos droits', "Vous pouvez demander l'accès à vos données, leur rectification ou leur suppression, et vous désinscrire de la newsletter à tout moment, en écrivant à contact@mia-dreams.com."],
+].map(([title, content], i) => ({ page: 'confidentialite', type: 'legal', order: i + 1, is_active: true, title, content }));
 
 const APROPOS_VALEURS = [
     {
@@ -229,10 +260,14 @@ const GROUPS = [
     { page: 'home',    type: 'personal_branding',  data: HOME_PERSONAL_BRANDING },
     { page: 'home',    type: 'ethical_fashion',    data: HOME_ETHICAL_FASHION },
     { page: 'home',    type: 'blog_banner',        data: HOME_BLOG_BANNER },
+    { page: 'home',    type: 'home_stat',          data: HOME_STATS },
     // À Propos
+    { page: 'apropos', type: 'frise',              data: APROPOS_FRISE },
     { page: 'apropos', type: 'histoire',           data: APROPOS_HISTOIRE },
     { page: 'apropos', type: 'stat',               data: APROPOS_STATS },
     { page: 'apropos', type: 'valeur',             data: APROPOS_VALEURS },
+    // Confidentialité
+    { page: 'confidentialite', type: 'legal',      data: LEGAL_BLOCS },
     // Impact
     { page: 'impact',  type: 'impact_mvv',         data: IMPACT_MVV },
     { page: 'impact',  type: 'impact_stat',        data: IMPACT_STATS },

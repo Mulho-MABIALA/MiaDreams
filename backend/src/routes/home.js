@@ -4,6 +4,7 @@ const Service     = require('../models/Service');
 const Testimonial = require('../models/Testimonial');
 const Section     = require('../models/Section');
 const Product     = require('../models/Product');
+const { publicTestimonial } = require('../utils/publicTestimonial');
 
 // GET /api/home — données de base (services + témoignages)
 router.get('/', async (req, res) => {
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
             Service.find({ is_active: true }).sort('order'),
             Testimonial.find({ is_active: true }).sort('order'),
         ]);
-        res.json({ services, testimonials });
+        res.json({ services, testimonials: testimonials.map(publicTestimonial) });
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -29,7 +30,7 @@ router.get('/full', async (req, res) => {
             services, testimonials,
             heroSlides, univers, introArr, taglineArr,
             personalBrandingArr, ethicalFashionArr, blogBannerArr,
-            featured,
+            featured, stats,
         ] = await Promise.all([
             Service.find({ is_active: true }).sort('order'),
             Testimonial.find({ is_active: true }).sort('order'),
@@ -41,13 +42,15 @@ router.get('/full', async (req, res) => {
             Section.find({ ...sectionFilter, type: 'ethical_fashion' }).limit(1),
             Section.find({ ...sectionFilter, type: 'blog_banner' }).limit(1),
             Product.findOne({ is_active: { $ne: false }, is_featured: true }).sort({ order: 1 }),
+            Section.find({ ...sectionFilter, type: 'home_stat' }).sort({ order: 1 }),
         ]);
 
         res.json({
             services,
-            testimonials,
+            testimonials: testimonials.map(publicTestimonial),
             heroSlides,
             univers,
+            stats,
             intro:           introArr[0]         || null,
             tagline:         taglineArr[0]        || null,
             personalBranding: personalBrandingArr[0] || null,

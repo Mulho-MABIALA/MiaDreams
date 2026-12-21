@@ -1,0 +1,50 @@
+{
+  "stats": [
+    { "subtitle": "2011", "title": "Née à Paris" },
+    { "subtitle": "3 pays", "title": "France, Sénégal, Côte d'Ivoire" },
+    { "subtitle": "160+", "title": "Personnes formées et accompagnées" },
+    { "subtitle": "15+", "title": "Partenaires institutionnels" }
+  ],
+  "formationsIntro": "Mia Dreams & Co forme les artisans et accompagne les créateurs de mode africains, avec des programmes concrets conçus avec des institutions reconnues.",
+  "formations": [
+    {
+      "num": "01",
+      "title": "Fashion Program",
+      "desc": "12 jeunes couturiers, dont 6 femmes, formés pendant 16 semaines au CTIC Dakar, dans le cadre du programme Réussir au Sénégal financé par la GIZ. 75 % d'insertion professionnelle.",
+      "slug": "fashion-program"
+    },
+    {
+      "num": "02",
+      "title": "MIA For Startup",
+      "desc": "12 femmes entrepreneures accompagnées pendant 120 heures avec la Fondation Jeunesse Numérique, au Hub Ivoire Tech. 12 sites web lancés.",
+      "slug": "mia-startup"
+    }
+  ],
+  "piliersIntro": "Parce que l'impact ne commence pas par la visibilité. Il commence par l'alignement.",
+  "piliers": [
+    {
+      "num": "01",
+      "title": "Matières & mode consciente",
+      "text": "Nous valorisons les matières africaines et produisons sans gaspiller : tissus teints à la main, production à la demande avec Mia Dreams et l'application Ma Petite Robe en Wax, et, en préparation, une fibre textile issue du bananier plantain.",
+      "key": "empreinte carbone mesurée en 2025 avec le programme Catalyst."
+    },
+    {
+      "num": "02",
+      "title": "Former les artisans",
+      "text": "Nous formons les couturiers aux techniques de coupe, de finition et de gestion d'atelier, pour une confection africaine de qualité.",
+      "key": "plus de 30 couturiers formés au Sénégal, dont 12 dans le cadre du programme Réussir au Sénégal financé par la GIZ, avec 75 % d'insertion professionnelle."
+    },
+    {
+      "num": "03",
+      "title": "Accompagner les marques : notre hub",
+      "text": "Révéler, structurer, amplifier : nous accompagnons les créateurs de mode et les entrepreneures dans la structuration de leur marque, leur développement commercial et leur accélération numérique. Parcours proposés : accompagnement des créateurs, Fashion Program Boost, personal branding pour les dirigeantes.",
+      "key": "plus de 160 personnes formées et accompagnées."
+    },
+    {
+      "num": "04",
+      "title": "Pour les institutions",
+      "text": "Nous concevons avec les institutions et les bailleurs des programmes sur mesure pour la filière mode : formation d'artisans, accompagnement de créatrices et d'entrepreneures, comme la première cohorte MIA For Startup menée avec la Fondation Jeunesse Numérique.",
+      "key": "plus de 15 partenaires, dont la GIZ, le British Council et la Fondation Jeunesse Numérique."
+    }
+  ]
+}

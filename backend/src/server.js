@@ -14,6 +14,9 @@ const seedSections   = require('./seedSections');
 const seedProgrammes = require('./seedProgrammes');
 
 const app = express();
+// Un seul proxy (nginx) devant l'app : sans ce réglage, req.ip est vide sur le
+// socket Passenger et tous les visiteurs partagent le même quota de requêtes.
+app.set('trust proxy', 1);
 if (compression) app.use(compression()); // gzip — réduit la taille des réponses de ~70%
 
 // Créer le dossier uploads/ s'il n'existe pas
@@ -31,6 +34,7 @@ connectDB().then(async () => {
 app.use(helmet({
     crossOriginResourcePolicy: { policy: 'cross-origin' },   // permet les images externes
     contentSecurityPolicy: false,                             // géré côté frontend
+    referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, // YouTube refuse les lecteurs sans referrer (erreur 153)
     crossOriginEmbedderPolicy: false,                        // autorise YouTube / Vimeo / Maps dans les iframes
 }));
 
@@ -130,6 +134,9 @@ routes.forEach(([path, file]) => {
     }
 });
 
+// Balises SEO d'une page (navigation interne React)
+app.get('/api/seo', require('./seo').seoApi);
+
 // Route admin (authentifiée)
 try {
     app.use('/api/admin', authMiddleware, require('./routes/admin'));
@@ -143,14 +150,10 @@ app.use('/api/*', (req, res) => {
     res.status(404).json({ message: 'Route API non trouvée' });
 });
 
-// Sert le build React (frontend/dist/) — mode Docker monolithique
+// Sert le build React (frontend/dist/), complété pour les moteurs de recherche
 const frontendDist = path.join(__dirname, '../../frontend/dist');
 if (fs.existsSync(frontendDist)) {
-    app.use(express.static(frontendDist));
-    // SPA fallback — toutes les routes non-API renvoient index.html
-    app.get('*', (req, res) => {
-        res.sendFile(path.join(frontendDist, 'index.html'));
-    });
+    require('./seo').mountSeo(app, frontendDist);
 }
 
 // Middleware d'erreur global — capture toutes les erreurs non gérées

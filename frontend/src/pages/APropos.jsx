@@ -3,6 +3,8 @@ import axios from 'axios';
 import Layout from '../components/Layout';
 import { imgSrc } from '../utils/imgSrc';
 import { useLanguage } from '../context/LanguageContext';
+import { Frise, Fondatrice, Competences, Engagements, Reconnaissances, Galerie } from '../components/AproposSections';
+import HOME from '../content/home.json';
 
 function TeamModal({ member, onClose }) {
     useEffect(() => {
@@ -59,17 +61,13 @@ function TeamModal({ member, onClose }) {
 }
 
 const DEFAULT_HISTOIRE = {
-    subtitle: 'Depuis 2018',
+    subtitle: 'Depuis 2011',
     title: 'NOTRE HISTOIRE',
-    content: "MIA DREAMS & CO est une startup sénégalaise qui diffuse l'ensemble de la richesse culturelle du continent africain à travers la mode, le style et l'entrepreneuriat.\n\nFondée à Dakar, notre maison de mode incarne un univers contemporain africain. Notre savoir-faire dans l'industrie textile est empreint de valeurs vertueuses, tout en embrassant l'innovation numérique.",
+    content: "MIA DREAMS & CO est une maison de mode africaine née à Paris en 2011, développée à Dakar et aujourd'hui installée à Abidjan.\n\nDe la fibre à la cliente, nous accompagnons la filière mode africaine à travers nos collections, nos formations et nos programmes.",
     image: null,
 };
 
-const DEFAULT_STATS = [
-    { subtitle: '5+', title: "Années d'expérience" },
-    { subtitle: '4', title: 'Marques & offres' },
-    { subtitle: '100+', title: 'Clients satisfaits' },
-];
+const DEFAULT_STATS = HOME.stats;
 
 const DEFAULT_VALEURS = [
     { subtitle: '01', title: 'Authenticité', content: "Chaque création reflète l'âme de l'Afrique, ses traditions et sa modernité." },
@@ -86,16 +84,23 @@ export default function APropos() {
     const [histoire, setHistoire]       = useState(null);
     const [stats, setStats]             = useState([]);
     const [valeurs, setValeurs]         = useState([]);
+    const [extra, setExtra]             = useState({});
+    const [partners, setPartners]       = useState([]);
     const [selectedMember, setSelectedMember] = useState(null);
 
     useEffect(() => {
         axios.get('/api/apropos').then(res => setTeamMembers(res.data.teamMembers || [])).catch(() => {});
-        axios.get('/api/sections', { params: { page: 'apropos', type: 'histoire' } })
-            .then(r => { if (r.data[0]) setHistoire(r.data[0]); }).catch(() => {});
-        axios.get('/api/sections', { params: { page: 'apropos', type: 'stat' } })
-            .then(r => { if (r.data.length) setStats(r.data); }).catch(() => {});
-        axios.get('/api/sections', { params: { page: 'apropos', type: 'valeur' } })
-            .then(r => { if (r.data.length) setValeurs(r.data); }).catch(() => {});
+        axios.get('/api/sections', { params: { page: 'apropos' } }).then(r => {
+            const by = type => r.data.filter(s => s.type === type);
+            if (by('histoire')[0]) setHistoire(by('histoire')[0]);
+            setStats(by('stat'));
+            setValeurs(by('valeur'));
+            setExtra({
+                frise: by('frise'), fondatrice: by('fondatrice')[0] || null, competences: by('competence'),
+                engagements: by('engagement'), reconnaissances: by('reconnaissance'), galerie: by('galerie'),
+            });
+        }).catch(() => {});
+        axios.get('/api/partners').then(r => setPartners(r.data)).catch(() => {});
     }, []);
 
     const h = histoire || DEFAULT_HISTOIRE;
@@ -143,7 +148,7 @@ export default function APropos() {
                                 ))
                                 : <p className="font-glacial text-sm text-white/55 leading-loose mb-8">{h.content}</p>
                             }
-                            <div className="grid grid-cols-3 gap-3 sm:gap-6">
+                            <div className={`grid gap-x-3 gap-y-6 sm:gap-x-6 ${activeStats.length % 2 === 0 ? 'grid-cols-2' : 'grid-cols-3'}`}>
                                 {activeStats.map((s, i) => (
                                     <div key={s._id || i} className="text-center">
                                         <p className="font-glacial text-2xl text-gold font-light">{s.subtitle}</p>
@@ -155,6 +160,13 @@ export default function APropos() {
                     </div>
                 </div>
             </section>
+
+            <Frise items={extra.frise} />
+            <Fondatrice data={extra.fondatrice} />
+            <Competences items={extra.competences} />
+            <Engagements items={extra.engagements} />
+            <Reconnaissances items={extra.reconnaissances} partners={partners} />
+            <Galerie items={extra.galerie} />
 
             {/* VALEURS */}
             <section className="bg-texture py-24 lg:py-32">

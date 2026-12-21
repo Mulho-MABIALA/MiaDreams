@@ -28,7 +28,7 @@ const programmeSchema = new mongoose.Schema({
 }, { timestamps: true });
 
 programmeSchema.pre('save', function(next) {
-    if (this.isModified('name') || !this.slug) {
+    if (!this.slug || (this.isModified('name') && !this.isModified('slug'))) { // un slug fourni est respecté
         this.slug = slugify(this.name, { lower: true, strict: true });
     }
     next();

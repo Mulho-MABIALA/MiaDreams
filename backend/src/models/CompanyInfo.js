@@ -7,6 +7,7 @@ const companyInfoSchema = new mongoose.Schema({
     phone:    String,
     whatsapp: String,
     address:  String,
+    maps_url: String,        // lien de la fiche Google (bouton « Voir sur Google Maps »)
     logo:     String,
     // Textes affichés aux clients dans la boutique (fiche produit + page boutique)
     shop_delivery: String,   // ex : "Livraison à domicile à Abidjan et environs"

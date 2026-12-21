@@ -2,6 +2,9 @@ const Programme = require('./models/Programme');
 
 module.exports = async function seedProgrammes() {
     try {
+        // Le programme s'écrit « MIA For Startup » (le slug, donc le lien, ne change pas)
+        await Programme.updateMany({ name: 'Mia Startup' }, { $set: { name: 'MIA For Startup' } });
+
         const count = await Programme.countDocuments();
         if (count > 0) return; // déjà seeded
 
@@ -25,9 +28,9 @@ module.exports = async function seedProgrammes() {
                 ],
             },
             {
-                name: 'Mia Startup',
+                name: 'MIA For Startup',
                 slug: 'mia-startup',
-                description: "Mia Startup accompagne les entrepreneurs africains dans la création et le développement de leur entreprise. Un programme intensif pour passer de l'idée au marché.",
+                description: "MIA For Startup accompagne les entrepreneurs africains dans la création et le développement de leur entreprise. Un programme intensif pour passer de l'idée au marché.",
                 format: 'hybride',
                 level: 'tous niveaux',
                 is_open: false,
@@ -37,7 +40,7 @@ module.exports = async function seedProgrammes() {
             },
         ]);
 
-        console.log('✅ Programmes seedés : Fashion Program + Mia Startup');
+        console.log('✅ Programmes seedés : Fashion Program + MIA For Startup');
     } catch (e) {
         console.error('❌ Erreur seed programmes :', e.message);
     }

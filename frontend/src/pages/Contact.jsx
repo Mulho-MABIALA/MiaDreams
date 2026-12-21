@@ -3,6 +3,7 @@ import axios from 'axios';
 import Layout from '../components/Layout';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
+import { DEFAULT_ADDRESS, DEFAULT_PHONE } from '../utils/company';
 
 export default function Contact() {
     const { companyInfo } = useApp();
@@ -14,8 +15,8 @@ export default function Contact() {
 
     const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
-    const address = companyInfo?.address || '3 rue Bégenger Ferraud, CTIC DAKAR, Sénégal';
-    const phone   = companyInfo?.phone   || '+221 76 463 91 69';
+    const address = companyInfo?.address || DEFAULT_ADDRESS;
+    const phone   = companyInfo?.phone   || DEFAULT_PHONE;
     const email   = companyInfo?.email   || 'contact@mia-dreams.com';
 
     const handleSubmit = async (e) => {

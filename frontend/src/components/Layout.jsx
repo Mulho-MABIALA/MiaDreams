@@ -4,14 +4,15 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from './WhatsAppButton';
 import NewsletterPopup from './NewsletterPopup';
+import { applySeo } from '../utils/seo';
 
 export default function Layout({ children, title, hideNewsletter = false }) {
     const { pathname } = useLocation();
 
-    // Title de la page
+    // Titre, description et adresse canonique de la page
     useEffect(() => {
-        document.title = title ? `${title} — MIA DREAMS & CO` : 'MIA DREAMS & CO';
-    }, [title]);
+        applySeo(pathname, title);
+    }, [pathname, title]);
 
     // Scroll reveal — robuste pour le contenu async (après fetch API)
     useEffect(() => {

@@ -61,7 +61,15 @@ const FIELDS_BY_TYPE = {
     intro:             ['title', 'content', 'cta_label', 'cta_href', 'video_url'],
     univers:           ['subtitle', 'title', 'content', 'cta_href', 'image', 'order', 'is_active'],
     histoire:          ['subtitle', 'content', 'image'],
-    stat:              ['subtitle', 'title'],
+    stat:              ['subtitle', 'title', 'order', 'is_active'],
+    home_stat:         ['subtitle', 'title', 'order', 'is_active'],
+    frise:             ['subtitle', 'title', 'content', 'image', 'order', 'is_active'],
+    fondatrice:        ['title', 'subtitle', 'content', 'image'],
+    competence:        ['title', 'content', 'order', 'is_active'],
+    engagement:        ['subtitle', 'title', 'content', 'order', 'is_active'],
+    reconnaissance:    ['subtitle', 'title', 'content', 'order', 'is_active'],
+    galerie:           ['title', 'image', 'order', 'is_active'],
+    legal:             ['title', 'content', 'order', 'is_active'],
     valeur:            ['subtitle', 'title', 'content', 'order', 'is_active'],
     personal_branding: ['subtitle', 'title', 'content', 'cta_label', 'cta_href', 'image'],
     ethical_fashion:   ['subtitle', 'title', 'content', 'cta_label', 'cta_href', 'image'],
@@ -70,6 +78,8 @@ const FIELDS_BY_TYPE = {
     impact_stat:       ['subtitle', 'title', 'order'],
     impact_engagement: ['subtitle', 'title', 'content', 'order'],
 };
+
+const MULTI_PARAGRAPH = ['histoire', 'fondatrice', 'legal'];
 
 const FIELD_LABELS = {
     subtitle:  'Sous-titre / N°',
@@ -83,10 +93,10 @@ const FIELD_LABELS = {
     is_active: 'Actif',
 };
 
-function SectionForm({ section, type, page, onSave, onCancel }) {
+function SectionForm({ section, type, page, nextOrder = 0, onSave, onCancel }) {
     const fields = FIELDS_BY_TYPE[type] || ['title', 'content', 'image', 'order', 'is_active'];
     const [form, setForm] = useState(() => {
-        const init = { title: '', subtitle: '', content: '', cta_label: '', cta_href: '', video_url: '', order: 0, is_active: true };
+        const init = { title: '', subtitle: '', content: '', cta_label: '', cta_href: '', video_url: '', order: nextOrder, is_active: true };
         if (section) Object.assign(init, section);
         return init;
     });
@@ -180,10 +190,10 @@ function SectionForm({ section, type, page, onSave, onCancel }) {
                         <div>
                             <label className="block text-xs font-medium text-[#374151] mb-1.5">
                                 {FIELD_LABELS.content}
-                                {type === 'histoire' && <span className="ml-2 text-[#9CA3AF] font-normal">(séparer les paragraphes par une ligne vide)</span>}
+                                {MULTI_PARAGRAPH.includes(type) && <span className="ml-2 text-[#9CA3AF] font-normal">(séparer les paragraphes par une ligne vide)</span>}
                             </label>
                             <textarea value={form.content} onChange={e => set('content', e.target.value)}
-                                rows={type === 'histoire' ? 6 : type === 'intro' ? 5 : 3}
+                                rows={MULTI_PARAGRAPH.includes(type) ? 6 : type === 'intro' ? 5 : 3}
                                 placeholder="Contenu…" className={inputCls + " resize-y"} />
                         </div>
                     )}
@@ -201,6 +211,14 @@ function SectionForm({ section, type, page, onSave, onCancel }) {
                             </div>
                         </div>
                     )}
+                    {fields.includes('cta_href') && !fields.includes('cta_label') && (
+                        <div>
+                            <label className="block text-xs font-medium text-[#374151] mb-1.5">Lien</label>
+                            <input type="text" value={form.cta_href} onChange={e => set('cta_href', e.target.value)}
+                                placeholder="/programmes/fashion-program" className={inputCls} />
+                            <p className="text-[10px] text-[#9CA3AF] mt-1">Page ouverte au clic. Renommer la carte ne change pas ce lien.</p>
+                        </div>
+                    )}
                     {fields.includes('video_url') && (
                         <div>
                             <label className="block text-xs font-medium text-[#374151] mb-1.5">{FIELD_LABELS.video_url}</label>
@@ -212,6 +230,7 @@ function SectionForm({ section, type, page, onSave, onCancel }) {
                                     <iframe
                                         className="absolute inset-0 w-full h-full"
                                         src={form.video_url.includes('embed/') ? form.video_url : (() => { const m = form.video_url.match(/(?:v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/); return m ? `https://www.youtube.com/embed/${m[1]}` : form.video_url; })()}
+                                        referrerPolicy="strict-origin-when-cross-origin"
                                         frameBorder="0" allowFullScreen title="Aperçu vidéo" />
                                 </div>
                             )}
@@ -262,19 +281,27 @@ const TYPE_LABELS = {
     hero_slide:        { label: 'Slides Hero',               desc: 'Diaporama principal (image, titre, CTA)',                    icon: '🖼' },
     tagline:           { label: 'Tagline',                   desc: "Bande dorée sous l'intro",                                  icon: '✦' },
     intro:             { label: 'Intro',                     desc: 'Section avec vidéo (citation + paragraphe)',                icon: '💬' },
-    univers:           { label: 'Nos Univers',               desc: 'Cartes des univers (Mia Dreams Brand, MPREW…)',             icon: '🌍' },
+    univers:           { label: 'Notre Écosystème',          desc: 'Cartes Matières, Former, Accompagner, Connecter, Vendre…',  icon: '🌍' },
     personal_branding: { label: 'Personal Branding',        desc: 'Section offre Personal Branding (texte + image droite)',    icon: '👤' },
-    ethical_fashion:   { label: 'Ethical Fashion',          desc: 'Section engagement éthique (texte + image gauche)',         icon: '🌿' },
+    ethical_fashion:   { label: 'Mode à impact',            desc: 'Section engagement (texte + image)',                        icon: '🌿' },
     blog_banner:       { label: 'Blog & Podcast',           desc: 'Bannière Blog/Podcast (fond image + titre + CTA)',          icon: '📝' },
     histoire:          { label: 'Notre Histoire',            desc: 'Texte + image + sous-titre de la section Histoire',        icon: '📖' },
     stat:              { label: 'Statistiques (À Propos)',   desc: 'Chiffres clés (5+ Années, 4 Marques…)',                    icon: '📊' },
     valeur:            { label: 'Nos Valeurs',               desc: 'Cartes des valeurs (Authenticité, Excellence…)',           icon: '⭐' },
+    home_stat:         { label: 'Chiffres clés (Accueil)',    desc: 'Sous l\'intro — sous-titre = chiffre, titre = libellé',      icon: '📊' },
+    frise:             { label: 'Frise chronologique',        desc: 'Étapes de l\'histoire — sous-titre = année, une photo par étape', icon: '⏳' },
+    fondatrice:        { label: 'La fondatrice',              desc: 'Portrait et biographie — titre = nom',                      icon: '👩' },
+    competence:        { label: 'Ses compétences',            desc: 'Tableau — titre = domaine, contenu = réalisations',         icon: '🧵' },
+    engagement:        { label: 'Ses engagements',            desc: 'Économie sociale et solidaire, vie associative',            icon: '🤝' },
+    reconnaissance:    { label: 'Reconnaissances',            desc: 'Prix et distinctions — sous-titre = année (logos : menu Partenaires)', icon: '🏆' },
+    galerie:           { label: 'Galerie photos',             desc: 'Une image par élément, autant que nécessaire',              icon: '🖼' },
+    legal:             { label: 'Blocs de texte',             desc: 'Éditeur, hébergeur, données collectées, droits…',            icon: '⚖' },
     impact_mvv:        { label: 'Mission / Vision / Valeurs', desc: 'Les 3 cartes Mission, Vision, Valeurs',                  icon: '🎯' },
     impact_stat:       { label: 'Statistiques (Impact)',     desc: 'Chiffres clés — subtitle = chiffre, title = libellé',     icon: '📈' },
     impact_engagement: { label: 'Nos Engagements',          desc: "Les 4 blocs d'engagement",                                 icon: '🤝' },
 };
 
-const SINGLE_TYPES = ['tagline', 'intro', 'histoire', 'personal_branding', 'ethical_fashion', 'blog_banner'];
+const SINGLE_TYPES = ['tagline', 'intro', 'histoire', 'fondatrice', 'personal_branding', 'ethical_fashion', 'blog_banner'];
 
 function SectionGroup({ type, page }) {
     const [sections, setSections] = useState([]);
@@ -374,6 +401,7 @@ function SectionGroup({ type, page }) {
                     section={editing?._id ? editing : null}
                     type={type}
                     page={page}
+                    nextOrder={Math.max(0, ...sections.map(s => s.order || 0)) + 1}
                     onSave={handleSave}
                     onCancel={() => setEditing(null)}
                 />
@@ -387,15 +415,19 @@ function SectionGroup({ type, page }) {
 const PAGE_CONFIG = {
     home: {
         label: 'Accueil',
-        types: ['hero_slide', 'tagline', 'intro', 'univers', 'personal_branding', 'ethical_fashion', 'blog_banner'],
+        types: ['hero_slide', 'tagline', 'intro', 'home_stat', 'univers', 'personal_branding', 'ethical_fashion', 'blog_banner'],
     },
     apropos: {
         label: 'À Propos',
-        types: ['histoire', 'stat', 'valeur'],
+        types: ['histoire', 'stat', 'frise', 'fondatrice', 'competence', 'engagement', 'reconnaissance', 'galerie', 'valeur'],
     },
     impact: {
         label: 'Impact',
         types: ['impact_mvv', 'impact_stat', 'impact_engagement'],
+    },
+    confidentialite: {
+        label: 'Confidentialité',
+        types: ['legal'],
     },
 };
 
@@ -409,7 +441,7 @@ export default function AdminPages() {
             <div className="mb-6">
                 <p className="text-xs text-[#9CA3AF] uppercase tracking-widest mb-0.5">Administration</p>
                 <h1 className="text-2xl font-semibold text-[#111827]">Pages Dynamiques</h1>
-                <p className="text-sm text-[#6B7280] mt-1">Gérez le contenu des pages Accueil, À Propos et Impact</p>
+                <p className="text-sm text-[#6B7280] mt-1">Gérez le contenu des pages Accueil, À Propos, Impact et Confidentialité</p>
             </div>
 
             {/* Tabs */}

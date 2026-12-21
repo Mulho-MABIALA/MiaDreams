@@ -6,12 +6,23 @@ import { useCart } from '../context/CartContext';
 import { imgSrc } from '../utils/imgSrc';
 import { useLanguage } from '../context/LanguageContext';
 import TranslatedText from '../components/TranslatedText';
+import { DEFAULT_ADDRESS, DEFAULT_MAPS_URL } from '../utils/company';
+import { useApp } from '../context/AppContext';
+import HOME from '../content/home.json';
 
 const GOLD = '#C9A84C';
 
 // DEFAULT_SLIDES est construit dynamiquement dans le composant pour accéder aux traductions
 
 // DEFAULT_UNIVERS est construit dynamiquement dans Home() pour accéder aux traductions
+
+// Grille de 6 colonnes : 3 cartes par ligne, la dernière ligne occupe toute la largeur
+// (5 cartes → 3 + 2, 4 cartes → 2 + 2).
+function universSpan(i, n) {
+    if (n === 1) return 'md:col-span-6';
+    const wide = n % 3 === 0 ? 0 : n % 3 === 2 ? 2 : 4; // cartes finales affichées 2 par ligne
+    return i >= n - wide ? 'md:col-span-3' : 'md:col-span-2';
+}
 
 // ─── Hero Carousel ─────────────────────────────────────────────────────────────
 function HeroCarousel({ slides, defaultSlides }) {
@@ -44,7 +55,10 @@ function HeroCarousel({ slides, defaultSlides }) {
 
     return (
         <div className="hero-carousel">
-            {list.map((s, i) => (
+            {list.map((s, i) => {
+                // Un seul H1 par page : la première diapositive. Les autres sont des H2 (même apparence).
+                const Title = i === 0 ? 'h1' : 'h2';
+                return (
                 <div key={i} className={`hero-slide ${i === current ? 'active' : ''}`}>
                     <img src={imgSrc(s.image)} alt="MIA DREAMS" loading={i === 0 ? 'eager' : 'lazy'} fetchPriority={i === 0 ? 'high' : 'auto'} decoding={i === 0 ? 'sync' : 'async'} />
                     <div className="overlay" />
@@ -56,10 +70,10 @@ function HeroCarousel({ slides, defaultSlides }) {
                                style={{ opacity: 0, animation: 'fadeUp .7s .4s forwards' }}>
                                 {s.subtitle}
                             </p>
-                            <h1 className="display-title text-white mb-5"
+                            <Title className="display-title text-white mb-5"
                                 style={{ fontSize: 'clamp(3rem,8vw,6.5rem)', opacity: 0, animation: 'fadeUp .9s .55s forwards' }}>
                                 {s.title}
-                            </h1>
+                            </Title>
                             {s.content && (
                                 <p className="font-glacial text-sm sm:text-base text-white/55 tracking-[1px] leading-relaxed mb-8 max-w-md"
                                    style={{ opacity: 0, animation: 'fadeUp .8s .7s forwards' }}>
@@ -74,7 +88,8 @@ function HeroCarousel({ slides, defaultSlides }) {
                         </div>
                     </div>
                 </div>
-            ))}
+                );
+            })}
 
             <button className="hero-arrow hero-arrow-prev" onClick={() => { goTo(current - 1); startAuto(); }}>
                 <svg width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.5" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
@@ -95,7 +110,7 @@ function HeroCarousel({ slides, defaultSlides }) {
                 <span className="mx-2 opacity-30">/</span>
                 <span className="opacity-30">{String(list.length).padStart(2, '0')}</span>
             </div>
-            <div className="hero-scroll hidden lg:flex"><div className="hero-scroll-line" /><span>SCROLL</span></div>
+            <div className="hero-scroll hidden lg:flex"><div className="hero-scroll-line" /><span>DÉFILER</span></div>
         </div>
     );
 }
@@ -348,6 +363,9 @@ function FeaturedProducts({ products }) {
 // ═══════════════════════════════════════════════════════════════════════════════
 export default function Home() {
     const { t } = useLanguage();
+    const { companyInfo } = useApp();
+    const address = companyInfo?.address || DEFAULT_ADDRESS;
+    const mapsUrl = companyInfo?.maps_url || DEFAULT_MAPS_URL;
 
     const defaultSlides = [
         { image: '/img/index/home-image1.jpg', subtitle: t('home_slide1_sub'), title: t('home_slide1_title'), content: t('home_slide1_content'), cta_label: t('home_slide1_cta'), cta_href: '/miaDreams' },
@@ -364,6 +382,7 @@ export default function Home() {
     const [featured, setFeatured]                 = useState([]);
     const [heroSlides, setHeroSlides]             = useState(null); // null = chargement en cours
     const [univers, setUnivers]                   = useState([]);
+    const [stats, setStats]                       = useState(HOME.stats);
     const [introSection, setIntro]                = useState(null);
     const [tagline, setTagline]                   = useState('');
     const [personalBranding, setPersonalBranding] = useState(null);
@@ -378,6 +397,7 @@ export default function Home() {
             setData({ services: d.services, testimonials: d.testimonials });
             setHeroSlides(d.heroSlides);
             setUnivers(d.univers);
+            if (d.stats?.length)    setStats(d.stats);
             if (d.intro)            setIntro(d.intro);
             if (d.tagline)          setTagline(d.tagline.content);
             if (d.personalBranding) setPersonalBranding(d.personalBranding);
@@ -393,7 +413,7 @@ export default function Home() {
     const activeUnivers = univers.length > 0 ? univers : defaultUnivers;
 
     return (
-        <Layout title="Maison de Mode Africaine">
+        <Layout title="Hub de la mode africaine">
 
             {/* ══ HERO ══════════════════════════════════════════════════════ */}
             <HeroCarousel slides={heroSlides} defaultSlides={defaultSlides} />
@@ -486,15 +506,11 @@ export default function Home() {
                                     </p>
 
                                     {/* Chiffres clés */}
-                                    <div className="flex gap-8 sm:gap-10 py-6 border-t border-b border-[#ede9e3]">
-                                        {[
-                                            { n: '2018', l: t('home_founded') },
-                                            { n: '4',    l: t('home_creative') },
-                                            { n: '100+', l: t('home_clients') },
-                                        ].map((s, i) => (
-                                            <div key={i}>
-                                                <p className="font-glacial text-2xl font-light" style={{ color: GOLD }}>{s.n}</p>
-                                                <p className="font-lastica text-[8px] tracking-[2px] text-[#999] uppercase mt-1.5">{s.l}</p>
+                                    <div className="grid grid-cols-2 gap-x-6 gap-y-6 py-6 border-t border-b border-[#ede9e3]">
+                                        {stats.map((s, i) => (
+                                            <div key={s._id || i}>
+                                                <p className="font-glacial text-2xl font-light" style={{ color: GOLD }}>{s.subtitle}</p>
+                                                <p className="font-lastica text-[8px] tracking-[2px] text-[#999] uppercase mt-1.5">{s.title}</p>
                                             </div>
                                         ))}
                                     </div>
@@ -541,13 +557,13 @@ export default function Home() {
                 </div>
 
                 {/* Grille éditoriale */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-px">
+                <div className="grid grid-cols-1 md:grid-cols-6 gap-px">
                     {activeUnivers.map((u, i) => {
                         // Redirige les anciens liens fashionProgram vers la nouvelle URL
                         const href = (u.cta_href || u.href || '/').replace('/fashionProgram', '/programmes/fashion-program');
                         return (
                         <Link key={u._id || i} to={href}
-                              className="card-editorial reveal h-[380px] sm:h-[500px] lg:h-[640px] group"
+                              className={`card-editorial reveal h-[380px] sm:h-[500px] lg:h-[640px] group ${universSpan(i, activeUnivers.length)}`}
                               style={{ transitionDelay: `${i * 0.1}s` }}>
                             <img src={imgSrc(u.image)} alt={u.title} loading="lazy" />
                             <div className="card-overlay" />
@@ -589,11 +605,8 @@ export default function Home() {
                                 {t('home_programmes_title')}
                             </h2>
                             <div className="gold-line my-6" />
-                            <p className="font-glacial text-sm text-[#555] leading-loose mb-4">
-                                Mia Dreams & Co accompagne les créateurs, stylistes et entrepreneurs africains à travers des programmes de formation d'excellence. Du design à l'entrepreneuriat, nous vous donnons toutes les clés pour réussir dans l'industrie de la mode.
-                            </p>
                             <p className="font-glacial text-sm text-[#555] leading-loose mb-10">
-                                Des formations concrètes, animées par des professionnels du secteur, pour vous permettre de transformer votre passion en carrière.
+                                {HOME.formationsIntro}
                             </p>
                             <Link to="/programmes" className="btn btn-gold">
                                 {t('home_see_programmes')}
@@ -602,20 +615,7 @@ export default function Home() {
 
                         {/* Cards droite */}
                         <div className="reveal grid grid-cols-1 gap-4" style={{ transitionDelay: '.15s' }}>
-                            {[
-                                {
-                                    num: '01',
-                                    title: 'Fashion Program',
-                                    desc: 'Design, patronage, marketing et entrepreneuriat de la mode africaine.',
-                                    slug: 'fashion-program',
-                                },
-                                {
-                                    num: '02',
-                                    title: 'Mia Startup',
-                                    desc: 'De l\'idée au marché — accompagnement intensif pour entrepreneurs.',
-                                    slug: 'mia-startup',
-                                },
-                            ].map((p, i) => (
+                            {HOME.formations.map((p, i) => (
                                 <Link
                                     key={i}
                                     to={`/programmes/${p.slug}`}
@@ -661,93 +661,32 @@ export default function Home() {
                         </h2>
                         <div className="gold-line-center" />
                         <p className="font-glacial text-sm text-white/60 mt-6 max-w-xl mx-auto leading-relaxed">
-                            Parce que l'impact ne commence pas par la visibilité. Il commence par l'alignement.
+                            {HOME.piliersIntro}
                         </p>
                     </div>
 
                     {/* Grille 2 × 2 */}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-gold/8">
 
-                        {/* 1 — Mode consciente */}
-                        <div className="reveal bg-[#0a0a0a] p-8 lg:p-10 group hover:bg-[#0f0f0f] transition-colors duration-400">
-                            <div className="w-8 h-px bg-gold mb-6" />
-                            <span className="font-lastica text-[10px] tracking-[4px] text-gold/50 uppercase block mb-3">01</span>
-                            <h3 className="font-glacial text-base text-white uppercase tracking-[3px] mb-5 leading-snug group-hover:text-gold transition-colors duration-300">
-                                Mode Consciente<br />&amp; Innovation Digitale
-                            </h3>
-                            <p className="font-glacial text-sm text-white/65 leading-relaxed mb-4">
-                                À travers <span className="text-gold/70">MIA DREAMS</span> et <span className="text-gold/70">MA PETITE ROBE EN WAX</span>, nous développons une mode africaine contemporaine intégrant :
-                            </p>
-                            <ul className="space-y-2 mb-5">
-                                {['Production à la demande', 'Digitalisation de l\'expérience client', 'Réduction du gaspillage textile', 'Valorisation des savoir-faire locaux'].map(item => (
-                                    <li key={item} className="flex items-start gap-2.5 font-glacial text-sm text-white/70">
-                                        <span className="w-1 h-1 rounded-full bg-gold/50 mt-1.5 flex-shrink-0" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="font-glacial text-sm text-white/50 leading-relaxed italic">
-                                La mode devient un outil d'affirmation, une solution économique et environnementale.
-                            </p>
-                        </div>
-
-                        {/* 2 — Image & positionnement */}
-                        <div className="reveal bg-[#0a0a0a] p-8 lg:p-10 group hover:bg-[#0f0f0f] transition-colors duration-400" style={{ transitionDelay: '0.08s' }}>
-                            <div className="w-8 h-px bg-gold mb-6" />
-                            <span className="font-lastica text-[10px] tracking-[4px] text-gold/50 uppercase block mb-3">02</span>
-                            <h3 className="font-glacial text-base text-white uppercase tracking-[3px] mb-5 leading-snug group-hover:text-gold transition-colors duration-300">
-                                Image &amp; Positionnement<br />Stratégique
-                            </h3>
-                            <p className="font-glacial text-sm text-white/65 leading-relaxed mb-4">
-                                Nous accompagnons les leaders, entrepreneurs et dirigeants dans la construction d'une image cohérente et puissante :
-                            </p>
-                            <ul className="space-y-2 mb-5">
-                                {['Personal branding stratégique', 'Garde-robe identitaire', 'Plateformes digitales personnalisées'].map(item => (
-                                    <li key={item} className="flex items-start gap-2.5 font-glacial text-sm text-white/70">
-                                        <span className="w-1 h-1 rounded-full bg-gold/50 mt-1.5 flex-shrink-0" />
-                                        {item}
-                                    </li>
-                                ))}
-                            </ul>
-                            <p className="font-glacial text-sm text-white/50 leading-relaxed italic">
-                                Parce qu'une marque forte est d'abord une identité assumée.
-                            </p>
-                        </div>
-
-                        {/* 3 — Entrepreneuriat */}
-                        <div className="reveal bg-[#0a0a0a] p-8 lg:p-10 group hover:bg-[#0f0f0f] transition-colors duration-400" style={{ transitionDelay: '0.16s' }}>
-                            <div className="w-8 h-px bg-gold mb-6" />
-                            <span className="font-lastica text-[10px] tracking-[4px] text-gold/50 uppercase block mb-3">03</span>
-                            <h3 className="font-glacial text-base text-white uppercase tracking-[3px] mb-5 leading-snug group-hover:text-gold transition-colors duration-300">
-                                Entrepreneuriat<br />&amp; ICC
-                            </h3>
-                            <p className="font-glacial text-sm text-white/65 leading-relaxed">
-                                <span className="text-gold/70 not-italic">Mia for Startup</span> est un programme de formation de{' '}
-                                <span className="text-white/60">6 semaines transformatrices</span> conçu pour aider les entrepreneurs à structurer et accélérer leur business.
-                                À travers une approche pratique, les participants apprennent à intégrer le digital, maîtriser les fondamentaux du marketing, comprendre leur comptabilité,
-                                tout en développant leur leadership et leur capacité à lever des fonds.
-                            </p>
-                        </div>
-
-                        {/* 4 — Institutions */}
-                        <div className="reveal bg-[#0a0a0a] p-8 lg:p-10 group hover:bg-[#0f0f0f] transition-colors duration-400" style={{ transitionDelay: '0.24s' }}>
-                            <div className="w-8 h-px bg-gold mb-6" />
-                            <span className="font-lastica text-[10px] tracking-[4px] text-gold/50 uppercase block mb-3">04</span>
-                            <h3 className="font-glacial text-base text-white uppercase tracking-[3px] mb-5 leading-snug group-hover:text-gold transition-colors duration-300">
-                                Pour les<br />Institutions
-                            </h3>
-                            <p className="font-glacial text-sm text-white/65 leading-relaxed">
-                                Mia Dreams développe des solutions à l'intersection de la{' '}
-                                <span className="text-white/60">mode responsable, du digital, de l'entrepreneuriat et du leadership féminin</span>,
-                                et sollicite les institutions souhaitant soutenir ces axes à fort impact.
-                                Nous proposons des <span className="text-white/60">interventions sur mesure</span>, adaptées aux besoins spécifiques de chaque organisation.
-                            </p>
-                        </div>
+                        {HOME.piliers.map((p, i) => (
+                            <div key={p.num} className="reveal bg-[#0a0a0a] p-8 lg:p-10 group hover:bg-[#0f0f0f] transition-colors duration-400"
+                                 style={{ transitionDelay: `${i * 0.08}s` }}>
+                                <div className="w-8 h-px bg-gold mb-6" />
+                                <span className="font-lastica text-[10px] tracking-[4px] text-gold/50 uppercase block mb-3">{p.num}</span>
+                                <h3 className="font-glacial text-base text-white uppercase tracking-[3px] mb-5 leading-snug group-hover:text-gold transition-colors duration-300">
+                                    {p.title}
+                                </h3>
+                                <p className="font-glacial text-sm text-white/65 leading-relaxed mb-4">{p.text}</p>
+                                <p className="font-glacial text-sm text-white/65 leading-relaxed">
+                                    <span className="text-gold/70">Chiffre clé :</span> {p.key}
+                                </p>
+                            </div>
+                        ))}
                     </div>
 
                     {/* CTA */}
                     <div className="text-center mt-12 reveal">
-                        <Link to="/reservation" className="btn btn-gold">{t('home_consult_cta')}</Link>
+                        <Link to="/contact" className="btn btn-gold">{t('home_consult_cta')}</Link>
                     </div>
                 </div>
             </section>
@@ -763,7 +702,7 @@ export default function Home() {
                     <div className="relative h-[360px] lg:h-auto overflow-hidden reveal">
                         <img src={imgSrc(personalBranding?.image, '/img/index/home-image5.jpg')}
                              className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[1.2s] hover:scale-105"
-                             alt="Personal Branding" loading="lazy" />
+                             alt={personalBranding?.title || 'Personal Branding'} loading="lazy" />
                         {/* Fondu vers le panneau texte */}
                         <div className="absolute inset-0 hidden lg:block"
                              style={{ background: 'linear-gradient(to right, transparent 55%, #090909 100%)' }} />
@@ -823,7 +762,7 @@ export default function Home() {
                     <div className="relative h-[360px] lg:h-auto overflow-hidden order-1 lg:order-2 reveal">
                         <img src={imgSrc(ethicalFashion?.image, '/img/index/home-image6.jpg')}
                              className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[1.2s] hover:scale-105"
-                             alt="Ethical Fashion" loading="lazy" />
+                             alt={ethicalFashion?.title || 'Mode à impact'} loading="lazy" />
                         <div className="absolute inset-0 hidden lg:block"
                              style={{ background: 'linear-gradient(to left, transparent 55%, #faf9f7 100%)' }} />
                         <div className="absolute inset-0 lg:hidden"
@@ -998,7 +937,7 @@ export default function Home() {
                                 </div>
                                 <div>
                                     <p className="font-lastica text-[9px] tracking-[3px] text-white/55 uppercase mb-1">{t('home_address')}</p>
-                                    <p className="font-glacial text-sm text-white/60 leading-relaxed">Abidjan, Côte d'Ivoire</p>
+                                    <p className="font-glacial text-sm text-white/60 leading-relaxed whitespace-pre-line">{address}</p>
                                 </div>
                             </div>
 
@@ -1052,7 +991,7 @@ export default function Home() {
                         <div className="absolute top-0 inset-x-0 h-px z-10 pointer-events-none" style={{ background: 'rgba(196,162,103,.3)' }} />
                         {/* Bouton voir sur Google Maps */}
                         <a
-                            href="https://www.google.com/maps?q=5.3808284,-3.9060769"
+                            href={mapsUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="absolute bottom-4 right-4 z-20 flex items-center gap-2"
@@ -1083,7 +1022,7 @@ export default function Home() {
             <div className="bg-white py-20 lg:py-24 text-center border-t border-[#ede9e3]">
                 <p className="font-lastica text-[10px] tracking-[8px] uppercase mb-6"
                    style={{ color: 'rgba(196,162,103,.7)' }}>
-                    Dakar, Sénégal
+                    Paris · Dakar · Abidjan
                 </p>
                 <h2 className="font-glacial text-[#1a1a1a] font-light"
                     style={{ fontSize: 'clamp(2rem, 5vw, 4.5rem)', letterSpacing: '0.14em' }}>

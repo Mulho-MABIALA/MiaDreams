@@ -47,7 +47,9 @@ Les textes déjà en base ne sont jamais écrasés.
       et aujourd'hui installée à Abidjan. De la fibre à la cliente, nous accompagnons la filière mode africaine à
       travers nos collections, nos formations et nos programmes. »
 - [ ] À Propos → Statistiques : 2011 (Née à Paris), 3 pays, 160+ personnes formées, 15+ partenaires institutionnels.
-- [ ] Accueil : relire les slides, l'intro et les cartes « Notre Écosystème ».
+- [ ] Accueil → Notre Écosystème : saisir les 5 cartes (Matières, Former, Accompagner, Connecter, Vendre).
+      Selon le cahier des charges, c'est Mia Dreams & Co qui s'en charge. D'ici là, les cartes actuelles restent affichées.
+- [ ] Accueil : relire les slides et l'intro (bouton « VIEW WORK » → « DÉCOUVRIR NOTRE HISTOIRE », lien `/apropos`).
 - [ ] Paramètres : adresse, téléphone, e-mail et lien de la fiche Google.
 - [ ] Confidentialité : ajouter l'hébergeur et les informations légales de la société.
 - [ ] À Propos : textes et photos de la fondatrice, compétences, engagements, reconnaissances, galerie (masqués tant qu'ils sont vides).
@@ -66,3 +68,22 @@ git push origin main
 
 Puis « Redémarrer l'app » si nécessaire. Les contenus ajoutés en base peuvent rester : l'ancienne version les ignore.
 « MIA For Startup » garde son nouveau nom.
+
+## 8. Message pour Khady
+
+> Bonjour Khady,
+>
+> Les modifications demandées dans votre document du 19 décembre sont prêtes et testées, mais pas encore en ligne.
+> Le site est actuellement en panne chez l'hébergeur Jokko : nous publierons une fois le serveur rétabli.
+>
+> Nous confirmez-vous votre accord pour la mise en ligne ?
+>
+> Nous aurons aussi besoin de votre part :
+> 1. des informations légales de la société ;
+> 2. du lien de votre fiche Google ;
+> 3. des textes et photos de la page À propos (fondatrice, compétences, engagements, reconnaissances, galerie) ;
+> 4. des 5 cartes « Notre écosystème », à saisir dans l'administration.
+>
+> Sans ces éléments, la mise en ligne reste possible : les sections vides d'À propos resteront masquées.
+>
+> Merci

@@ -72,11 +72,14 @@ app.options('*', cors());
 app.use('/api/', apiLimiter);
 
 // Capture le corps brut pour vérification de signature webhook (Wave)
+// inflate: false → les corps compressés sont refusés (415) : aucun client n'en envoie, et une faille
+// de body-parser 1.x (GHSA-27r3-jxmh-p828) permet de bloquer le serveur par ce biais.
 app.use(express.json({
     limit: '25mb',
+    inflate: false,
     verify: (req, res, buf) => { req.rawBody = buf; }
 }));
-app.use(express.urlencoded({ extended: true, limit: '25mb' }));
+app.use(express.urlencoded({ extended: true, limit: '25mb', inflate: false }));
 
 // Health check en premier — Render pingue cette URL pour savoir si le service est up
 app.get('/api/health', (req, res) => {

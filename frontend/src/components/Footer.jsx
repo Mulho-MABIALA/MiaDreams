@@ -4,6 +4,7 @@ import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
 import axios from 'axios';
 import { DEFAULT_ADDRESS, DEFAULT_PHONE } from '../utils/company';
+import NewsletterOptIn, { subscribeIf } from './NewsletterOptIn';
 
 const SOCIAL_ICONS = {
     facebook:  { bg: '#1877F2', svg: '<path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>' },
@@ -39,31 +40,21 @@ export default function Footer() {
     // ── Gate email pour téléchargement catalogue ───────────────────────────────
     const [dlGate, setDlGate]     = useState(null);   // catalogue sélectionné
     const [dlEmail, setDlEmail]   = useState('');
-    const [dlStatus, setDlStatus] = useState('idle'); // idle | loading | done | error
-    const [dlError, setDlError]   = useState('');
+    const [dlOptIn, setDlOptIn]   = useState(false);  // accord newsletter
+    const [dlDone, setDlDone]     = useState(false);
     const dlInputRef = useRef(null);
 
     const openDlGate = (cat) => {
-        setDlGate(cat); setDlEmail(''); setDlStatus('idle'); setDlError('');
+        setDlGate(cat); setDlEmail(''); setDlOptIn(false); setDlDone(false);
         setTimeout(() => dlInputRef.current?.focus(), 80);
     };
-    const closeDlGate = () => { setDlGate(null); setDlStatus('idle'); };
+    const closeDlGate = () => { setDlGate(null); setDlDone(false); };
 
-    const handleDlSubmit = async (e) => {
+    // L'e-mail ne sert qu'à la newsletter : il reste facultatif pour télécharger.
+    const handleDlSubmit = (e) => {
         e.preventDefault();
-        if (!dlEmail.trim()) return;
-        setDlStatus('loading'); setDlError('');
-        try {
-            await axios.post('/api/newsletter', { email: dlEmail.trim() });
-        } catch (err) {
-            const msg = err.response?.data?.message || '';
-            if (!msg.toLowerCase().includes('déjà') && !msg.toLowerCase().includes('exist')) {
-                setDlError(msg || 'Une erreur est survenue.');
-                setDlStatus('error');
-                return;
-            }
-        }
-        setDlStatus('done');
+        subscribeIf(dlOptIn, dlEmail);
+        setDlDone(true);
         const a = document.createElement('a');
         a.href = `/api/catalogues/${dlGate._id}/download`;
         a.download = `${dlGate.name}.pdf`;
@@ -286,7 +277,7 @@ export default function Footer() {
                         <p className="font-glacial text-base text-white uppercase tracking-[2px]">{dlGate.name}</p>
                     </div>
                     <div className="p-6">
-                        {dlStatus === 'done' ? (
+                        {dlDone ? (
                             <div className="text-center py-4">
                                 <div className="w-10 h-10 rounded-full bg-gold/10 flex items-center justify-center mx-auto mb-3">
                                     <svg className="w-5 h-5 text-gold" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
@@ -294,7 +285,7 @@ export default function Footer() {
                                     </svg>
                                 </div>
                                 <p className="font-glacial text-sm text-white/70 tracking-[1px]">{t('loading')}</p>
-                                <p className="font-glacial text-xs text-gold/60 mt-1 tracking-[1px]">{t('cat_success')}</p>
+                                {dlOptIn && <p className="font-glacial text-xs text-gold/60 mt-1 tracking-[1px]">{t('cat_success')}</p>}
                             </div>
                         ) : (
                             <form onSubmit={handleDlSubmit}>
@@ -302,28 +293,18 @@ export default function Footer() {
                                     {t('cat_email_intro')}
                                 </p>
                                 <div className="mb-4">
-                                    <input ref={dlInputRef} type="email" required value={dlEmail}
+                                    <input ref={dlInputRef} type="email" required={dlOptIn} value={dlEmail}
                                         onChange={e => setDlEmail(e.target.value)}
                                         placeholder={t('cat_email_placeholder')}
                                         className="w-full bg-[#080808] border border-white/10 focus:border-gold/50 text-white text-sm px-4 py-3 outline-none placeholder:text-white/20 font-glacial tracking-[1px] transition-colors" />
-                                    {dlError && <p className="mt-2 font-glacial text-xs text-red-400/80">{dlError}</p>}
                                 </div>
-                                <button type="submit" disabled={dlStatus === 'loading'}
-                                        className="w-full btn btn-gold text-[9px] py-3.5 flex items-center justify-center gap-2 disabled:opacity-50">
-                                    {dlStatus === 'loading' ? (
-                                        <><svg className="w-3 h-3 animate-spin" fill="none" viewBox="0 0 24 24">
-                                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
-                                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"/>
-                                        </svg>{t('cat_loading_btn')}</>
-                                    ) : (
-                                        <><svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <NewsletterOptIn checked={dlOptIn} onChange={setDlOptIn} className="mb-5" />
+                                <button type="submit"
+                                        className="w-full btn btn-gold text-[9px] py-3.5 flex items-center justify-center gap-2">
+                                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
-                                        </svg>{t('cat_download_btn')}</>
-                                    )}
+                                        </svg>{t('cat_download_btn')}
                                 </button>
-                                <p className="mt-3 font-glacial text-[11px] text-white/45 text-center leading-relaxed">
-                                    {t('cat_disclaimer')}
-                                </p>
                             </form>
                         )}
                     </div>

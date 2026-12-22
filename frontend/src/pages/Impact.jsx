@@ -39,7 +39,7 @@ const DEFAULT_STATS = [
     { subtitle: '500+', title: 'Pièces créées' },
     { subtitle: '100+', title: 'Artisans soutenus' },
     { subtitle: '4',    title: 'Programmes actifs' },
-    { subtitle: '5+',   title: "Années d'impact" },
+    { subtitle: '15+',  title: "Années d'impact" },
 ];
 
 const DEFAULT_ENGAGEMENTS = [

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import axios from 'axios';
 import Layout from '../components/Layout';
+import NewsletterOptIn, { subscribeIf } from '../components/NewsletterOptIn';
 import { imgSrc } from '../utils/imgSrc';
 import { useLanguage } from '../context/LanguageContext';
 import { isProfessionalEmail } from '../utils/proEmail';
@@ -10,6 +11,7 @@ export default function RapportActivite() {
     const [rapports, setRapports] = useState([]);
     const [gate, setGate]         = useState(null);
     const [email, setEmail]       = useState('');
+    const [optIn, setOptIn]       = useState(false); // accord newsletter
     const [status, setStatus]     = useState('idle'); // idle | loading | done | error
     const [errorMsg, setErrorMsg] = useState('');
     const inputRef                = useRef(null);
@@ -21,6 +23,7 @@ export default function RapportActivite() {
     const openGate = (rap) => {
         setGate(rap);
         setEmail('');
+        setOptIn(false);
         setStatus('idle');
         setErrorMsg('');
         setTimeout(() => inputRef.current?.focus(), 80);
@@ -52,10 +55,7 @@ export default function RapportActivite() {
             return; // on ne déclenche PAS le téléchargement si l'email est refusé
         }
 
-        // ── Inscription newsletter — on tolère l'erreur « déjà inscrit » ──
-        try {
-            await axios.post('/api/newsletter', { email: value });
-        } catch (_) { /* déjà inscrit ou erreur non bloquante : on continue le téléchargement */ }
+        subscribeIf(optIn, value);
 
         // ── Téléchargement (seulement après validation réussie) ──
         const a = document.createElement('a');
@@ -190,6 +190,8 @@ export default function RapportActivite() {
                                         )}
                                     </div>
 
+                                    <NewsletterOptIn checked={optIn} onChange={setOptIn} className="mb-5" />
+
                                     <button type="submit" disabled={status === 'loading'}
                                             className="w-full btn btn-gold text-[9px] py-3.5 flex items-center justify-center gap-2 disabled:opacity-50">
                                         {status === 'loading' ? (
@@ -209,10 +211,6 @@ export default function RapportActivite() {
                                             </>
                                         )}
                                     </button>
-
-                                    <p className="mt-3 font-glacial text-[12px] text-white/45 text-center leading-relaxed">
-                                        {t('rapport_disclaimer')}
-                                    </p>
                                 </form>
                             )}
                         </div>

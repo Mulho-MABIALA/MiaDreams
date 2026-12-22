@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import Layout from '../components/Layout';
+import NewsletterOptIn, { subscribeIf } from '../components/NewsletterOptIn';
 import { useLanguage } from '../context/LanguageContext';
 
 const DEFAULT_SERVICES = ['Coaching', 'Personal Branding', 'Fashion Program', 'Confection', 'Consulting', 'Autre'];
@@ -9,6 +10,7 @@ export default function Reservation() {
     const { t } = useLanguage();
     const [services, setServices] = useState(DEFAULT_SERVICES);
     const [form, setForm] = useState({ name: '', email: '', phone: '', service: '', preferred_date: '', preferred_time: '', message: '' });
+    const [optIn, setOptIn] = useState(false); // accord newsletter
     const [processing, setProcessing] = useState(false);
     const [success, setSuccess] = useState('');
     const [errors, setErrors] = useState({});
@@ -24,8 +26,9 @@ export default function Reservation() {
         setProcessing(true); setErrors({}); setSuccess('');
         try {
             const res = await axios.post('/api/reservation', form);
-            axios.post('/api/newsletter', { email: form.email }).catch(() => {});
+            subscribeIf(optIn, form.email);
             setSuccess(res.data.success);
+            setOptIn(false);
             setForm({ name: '', email: '', phone: '', service: '', preferred_date: '', preferred_time: '', message: '' });
         } catch (err) {
             setErrors(err.response?.data?.errors || {});
@@ -97,6 +100,7 @@ export default function Reservation() {
                             <label className="input-label">{t('reservation_message')}</label>
                             <textarea value={form.message} onChange={e => set('message', e.target.value)} rows={5} placeholder={t('reservation_msg_ph')} className="input-mia resize-none" />
                         </div>
+                        <NewsletterOptIn checked={optIn} onChange={setOptIn} />
                         <button type="submit" disabled={processing}
                                 className="btn btn-gold w-full justify-center disabled:opacity-40">
                             {processing ? t('reservation_sending') : t('reservation_confirm')}

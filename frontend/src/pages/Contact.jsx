@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import axios from 'axios';
 import Layout from '../components/Layout';
+import NewsletterOptIn, { subscribeIf } from '../components/NewsletterOptIn';
 import { useApp } from '../context/AppContext';
 import { useLanguage } from '../context/LanguageContext';
 import { DEFAULT_ADDRESS, DEFAULT_PHONE } from '../utils/company';
@@ -9,6 +10,7 @@ export default function Contact() {
     const { companyInfo } = useApp();
     const { t } = useLanguage();
     const [form, setForm] = useState({ name: '', email: '', phone: '', subject: '', message: '' });
+    const [optIn, setOptIn] = useState(false); // accord newsletter
     const [processing, setProcessing] = useState(false);
     const [success, setSuccess] = useState('');
     const [errors, setErrors] = useState({});
@@ -24,8 +26,9 @@ export default function Contact() {
         setProcessing(true); setErrors({}); setSuccess('');
         try {
             const res = await axios.post('/api/contact', form);
-            axios.post('/api/newsletter', { email: form.email }).catch(() => {});
+            subscribeIf(optIn, form.email);
             setSuccess(res.data.success);
+            setOptIn(false);
             setForm({ name: '', email: '', phone: '', subject: '', message: '' });
         } catch (err) {
             setErrors(err.response?.data?.errors || {});
@@ -95,6 +98,7 @@ export default function Contact() {
                                               className="w-full bg-transparent border border-white/25 text-white placeholder-white/35 px-5 py-4 font-glacial text-sm tracking-wide outline-none focus:border-gold/50 transition-colors resize-none" />
                                     {errors.message && <p className="text-red-400 text-xs mt-1 font-glacial">{errors.message}</p>}
                                 </div>
+                                <NewsletterOptIn checked={optIn} onChange={setOptIn} />
                                 <button type="submit" disabled={processing}
                                         className="w-full bg-gold text-[#0d0d0d] font-glacial text-[11px] tracking-[4px] uppercase py-4 hover:bg-gold-light transition-colors disabled:opacity-60 cursor-pointer">
                                     {processing ? t('contact_sending') : t('contact_send')}

@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import { imgSrc } from '../utils/imgSrc';
 import { useLanguage } from '../context/LanguageContext';
 import PaymentLogos from '../components/PaymentLogos';
+import NewsletterOptIn, { subscribeIf } from '../components/NewsletterOptIn';
 
 const GOLD = '#C9A84C';
 
@@ -59,6 +60,7 @@ export default function Commande() {
         name: '', email: '', phone: '', address: '', city: 'Abidjan', country: "Côte d'Ivoire", notes: ''
     });
     const [paymentMethod, setPaymentMethod] = useState('cinetpay');
+    const [optIn, setOptIn] = useState(false); // accord newsletter
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
@@ -96,7 +98,7 @@ export default function Commande() {
                 customer: { name: form.name, email: form.email, phone: form.phone, address: form.address, city: form.city, country: form.country },
                 subtotal, shipping_fee: shipping, total, payment_method: paymentMethod, notes: form.notes,
             });
-            axios.post('/api/newsletter', { email: form.email }).catch(() => {});
+            subscribeIf(optIn, form.email);
 
             // Stocker le numéro de commande pour la page de succès (anti-IDOR)
             sessionStorage.setItem(`order_num_${order._id}`, order.order_number);
@@ -173,6 +175,7 @@ export default function Commande() {
                                                 onChange={e => set('notes', e.target.value)}
                                                 placeholder={t('order_ph_notes')} />
                                         </div>
+                                        <NewsletterOptIn checked={optIn} onChange={setOptIn} className="sm:col-span-2" />
                                     </div>
                                 </div>
 

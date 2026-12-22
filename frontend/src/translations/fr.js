@@ -97,12 +97,13 @@ export default {
 
     // Catalogue (partagé Footer + page)
     cat_modal_title: 'Catalogue',
-    cat_email_intro: 'Entrez votre adresse e-mail pour recevoir le catalogue et rester informé de nos actualités.',
+    cat_email_intro: 'Téléchargez le catalogue. Pour recevoir aussi nos actualités, indiquez votre e-mail et cochez la case.',
     cat_email_placeholder: 'votre@email.com',
     cat_download_btn: 'TÉLÉCHARGER LE CATALOGUE',
     cat_loading_btn: 'CHARGEMENT…',
     cat_success: 'Merci pour votre inscription !',
-    cat_disclaimer: 'En continuant, vous acceptez de recevoir nos communications. Désinscription possible à tout moment.',
+    newsletter_optin: 'J\'accepte de recevoir la newsletter de Mia Dreams & Co (facultatif).',
+    newsletter_optin_more: 'Vos données',
     cat_download: 'TÉLÉCHARGER',
     cat_soon: 'PDF BIENTÔT DISPONIBLE',
     cat_empty: 'Aucun catalogue disponible pour le moment.',
@@ -416,7 +417,6 @@ export default {
     rapport_loading_btn: 'VÉRIFICATION…',
     rapport_success: 'Merci ! Votre téléchargement démarre.',
     rapport_pro_error: 'Veuillez utiliser une adresse e-mail professionnelle. Les adresses personnelles (Gmail, Yahoo, Hotmail, Outlook…) ne sont pas acceptées.',
-    rapport_disclaimer: "En téléchargeant ce rapport, vous acceptez de recevoir nos communications. Désinscription possible à tout moment.",
 
     // Impact
     impact_title: 'NOTRE IMPACT',

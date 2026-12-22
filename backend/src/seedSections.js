@@ -161,10 +161,12 @@ const APROPOS_FRISE = [
 const EDITEUR = "Le site mia-dreams.com est édité par MIA DREAMS And CO, SARLU au capital de 1 000 000 F CFA.\nRCCM : CI-ABJ-03-2025-B13-10374\nSiège social : Cocody Riviera Palmeraie, lot 2157, îlot 124, 08 BP 327 Abidjan 08, Côte d'Ivoire\nAdresse d'accueil : Cité Promogim, Bingerville, Abidjan, Côte d'Ivoire\nContact : contact@mia-dreams.com — +225 07 77 27 45 60";
 // Première version du bloc : remplacée au démarrage si elle n'a pas été modifiée dans l'administration.
 const EDITEUR_V1 = "Le site mia-dreams.com est édité par Mia Dreams & Co, Cité Promogim, Bingerville, Abidjan, Côte d'Ivoire.\nContact : contact@mia-dreams.com — +225 07 77 27 45 60.";
+const DONNEES = "Vos données servent à répondre à vos demandes, traiter vos commandes et inscriptions et organiser vos rendez-vous. Votre e-mail est ajouté à la liste de la newsletter seulement si vous vous y inscrivez ou cochez la case prévue dans nos formulaires. Vos données ne sont pas vendues.";
+const DONNEES_V1 = "Vos données servent à répondre à vos demandes, traiter vos commandes et inscriptions, organiser vos rendez-vous et vous envoyer notre newsletter. L'e-mail indiqué dans nos formulaires de contact, de réservation, de commande et de téléchargement peut être ajouté à la liste de la newsletter. Vos données ne sont pas vendues.";
 const LEGAL_BLOCS = [
     ['Éditeur du site', EDITEUR],
     ['Données que nous collectons', "Nous collectons uniquement les informations que vous saisissez dans nos formulaires :\n• Contact et réservation : nom, e-mail, téléphone et message.\n• Newsletter : e-mail.\n• Téléchargement de catalogues ou de rapports : e-mail et, selon le formulaire, nom, prénom, WhatsApp, ville, pays, profession et motif.\n• Témoignages : nom, rôle, entreprise, note et texte. Seuls votre prénom, votre rôle, votre note et votre texte sont publiés, après validation.\n• Commandes : coordonnées, adresse de livraison et contenu de la commande.\n• Inscriptions aux programmes : nom, e-mail, téléphone et message."],
-    ['Utilisation de vos données', "Vos données servent à répondre à vos demandes, traiter vos commandes et inscriptions, organiser vos rendez-vous et vous envoyer notre newsletter. L'e-mail indiqué dans nos formulaires de contact, de réservation, de commande et de téléchargement peut être ajouté à la liste de la newsletter. Vos données ne sont pas vendues."],
+    ['Utilisation de vos données', DONNEES],
     ['Paiement en ligne', "Les paiements en ligne sont réalisés sur la page sécurisée de notre prestataire de paiement. Le site n'enregistre pas vos numéros de carte bancaire."],
     ['Cookies et stockage local', "Le site ne dépose aucun cookie publicitaire ni de mesure d'audience. Il conserve seulement sur votre appareil des informations techniques : le contenu de votre panier, la session d'administration et la fermeture de la fenêtre newsletter. La carte Google Maps et les vidéos YouTube intégrées à certaines pages sont fournies par Google, qui applique ses propres règles."],
     ['Vos droits', "Vous pouvez demander l'accès à vos données, leur rectification ou leur suppression, et vous désinscrire de la newsletter à tout moment, en écrivant à contact@mia-dreams.com."],
@@ -227,7 +229,7 @@ const IMPACT_STATS = [
     { page: 'impact', type: 'impact_stat', order: 1, is_active: true, subtitle: '500+', title: 'Pièces créées' },
     { page: 'impact', type: 'impact_stat', order: 2, is_active: true, subtitle: '100+', title: 'Artisans soutenus' },
     { page: 'impact', type: 'impact_stat', order: 3, is_active: true, subtitle: '4',    title: 'Programmes actifs' },
-    { page: 'impact', type: 'impact_stat', order: 4, is_active: true, subtitle: '5+',   title: "Années d'impact" },
+    { page: 'impact', type: 'impact_stat', order: 4, is_active: true, subtitle: '15+',  title: "Années d'impact" },
 ];
 
 const IMPACT_ENGAGEMENTS = [
@@ -284,8 +286,11 @@ async function seedSections() {
 
     try {
         await Section.updateOne({ page: 'confidentialite', type: 'legal', content: EDITEUR_V1 }, { $set: { content: EDITEUR } });
+        await Section.updateOne({ page: 'confidentialite', type: 'legal', content: DONNEES_V1 }, { $set: { content: DONNEES } });
+        // Aligné sur « 15+ années d'expérience » (À propos) : l'activité a débuté en 2011.
+        await Section.updateOne({ page: 'impact', type: 'impact_stat', subtitle: '5+', title: "Années d'impact" }, { $set: { subtitle: '15+' } });
     } catch (err) {
-        console.error('❌ [seed] Mentions légales :', err.message);
+        console.error('❌ [seed] Mise à jour des textes :', err.message);
     }
 
     for (const { page, type, data } of GROUPS) {

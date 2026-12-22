@@ -11,6 +11,7 @@ import { useRef, useState } from 'react';
 import axios from 'axios';
 import { imgSrc } from '../utils/imgSrc';
 import { useLanguage } from '../context/LanguageContext';
+import NewsletterOptIn, { subscribeIf } from './NewsletterOptIn';
 
 const RAISONS = [
     'Découvrir les collections',
@@ -106,6 +107,7 @@ export default function CatalogueGrid({ catalogues = [], emptyText }) {
     const { t } = useLanguage();
     const [gate, setGate]             = useState(null);
     const [form, setForm]             = useState(EMPTY_FORM);
+    const [optIn, setOptIn]           = useState(false); // accord newsletter
     const [status, setStatus]         = useState('idle'); // idle | loading | done | error
     const [errorMsg, setErrorMsg]     = useState('');
     const [fallbackUrl, setFallbackUrl] = useState('');
@@ -114,6 +116,7 @@ export default function CatalogueGrid({ catalogues = [], emptyText }) {
     const openGate = (cat) => {
         setGate(cat);
         setForm(EMPTY_FORM);
+        setOptIn(false);
         setStatus('idle');
         setErrorMsg('');
         setFallbackUrl('');
@@ -142,8 +145,7 @@ export default function CatalogueGrid({ catalogues = [], emptyText }) {
             // Enregistre le téléchargement avec le profil qualifié
             await axios.post(`/api/catalogues/${gate._id}/record`, form);
 
-            // Inscription newsletter en parallèle (tolérant aux erreurs)
-            axios.post('/api/newsletter', { email: form.email }).catch(() => {});
+            subscribeIf(optIn, form.email);
 
             // Récupère réellement le fichier — un simple <a download> ne dit jamais
             // si le téléchargement a fonctionné (silencieux notamment dans les
@@ -398,6 +400,8 @@ export default function CatalogueGrid({ catalogues = [], emptyText }) {
                                         )}
                                     </div>
                                 )}
+
+                                <NewsletterOptIn checked={optIn} onChange={setOptIn} className="mb-5" />
 
                                 <button type="submit" disabled={status === 'loading'}
                                         className="w-full btn btn-gold text-[9px] py-4 flex items-center justify-center gap-2 disabled:opacity-50">

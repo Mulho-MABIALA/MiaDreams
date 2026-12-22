@@ -157,8 +157,12 @@ const APROPOS_FRISE = [
 
 // ─── CONFIDENTIALITÉ ET MENTIONS LÉGALES ──────────────────────────────────────
 // Modifiable dans Admin → Pages Dynamiques → Confidentialité.
+// Siège social selon le RCCM ; Bingerville est l'adresse d'accueil affichée sur le reste du site.
+const EDITEUR = "Le site mia-dreams.com est édité par MIA DREAMS And CO, SARLU au capital de 1 000 000 F CFA.\nRCCM : CI-ABJ-03-2025-B13-10374\nSiège social : Cocody Riviera Palmeraie, lot 2157, îlot 124, 08 BP 327 Abidjan 08, Côte d'Ivoire\nAdresse d'accueil : Cité Promogim, Bingerville, Abidjan, Côte d'Ivoire\nContact : contact@mia-dreams.com — +225 07 77 27 45 60";
+// Première version du bloc : remplacée au démarrage si elle n'a pas été modifiée dans l'administration.
+const EDITEUR_V1 = "Le site mia-dreams.com est édité par Mia Dreams & Co, Cité Promogim, Bingerville, Abidjan, Côte d'Ivoire.\nContact : contact@mia-dreams.com — +225 07 77 27 45 60.";
 const LEGAL_BLOCS = [
-    ['Éditeur du site', "Le site mia-dreams.com est édité par Mia Dreams & Co, Cité Promogim, Bingerville, Abidjan, Côte d'Ivoire.\nContact : contact@mia-dreams.com — +225 07 77 27 45 60."],
+    ['Éditeur du site', EDITEUR],
     ['Données que nous collectons', "Nous collectons uniquement les informations que vous saisissez dans nos formulaires :\n• Contact et réservation : nom, e-mail, téléphone et message.\n• Newsletter : e-mail.\n• Téléchargement de catalogues ou de rapports : e-mail et, selon le formulaire, nom, prénom, WhatsApp, ville, pays, profession et motif.\n• Témoignages : nom, rôle, entreprise, note et texte. Seuls votre prénom, votre rôle, votre note et votre texte sont publiés, après validation.\n• Commandes : coordonnées, adresse de livraison et contenu de la commande.\n• Inscriptions aux programmes : nom, e-mail, téléphone et message."],
     ['Utilisation de vos données', "Vos données servent à répondre à vos demandes, traiter vos commandes et inscriptions, organiser vos rendez-vous et vous envoyer notre newsletter. L'e-mail indiqué dans nos formulaires de contact, de réservation, de commande et de téléchargement peut être ajouté à la liste de la newsletter. Vos données ne sont pas vendues."],
     ['Paiement en ligne', "Les paiements en ligne sont réalisés sur la page sécurisée de notre prestataire de paiement. Le site n'enregistre pas vos numéros de carte bancaire."],
@@ -277,6 +281,12 @@ const GROUPS = [
 async function seedSections() {
     let inserted = 0;
     let skipped  = 0;
+
+    try {
+        await Section.updateOne({ page: 'confidentialite', type: 'legal', content: EDITEUR_V1 }, { $set: { content: EDITEUR } });
+    } catch (err) {
+        console.error('❌ [seed] Mentions légales :', err.message);
+    }
 
     for (const { page, type, data } of GROUPS) {
         try {

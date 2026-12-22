@@ -240,7 +240,7 @@ function printReceipt(order, remiseMt, contact) {
 // ─── URL de la facture ────────────────────────────────────────────────────────
 const SITE_URL = 'https://mia-dreams.com';
 function invoiceUrl(order) {
-    return `${SITE_URL}/api/invoices/order/${order._id}`;
+    return `${SITE_URL}/api/invoices/order/${order._id}?orderNumber=${encodeURIComponent(order.order_number)}`;
 }
 
 // ─── Compose le texte WhatsApp du reçu ───────────────────────────────────────

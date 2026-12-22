@@ -13,7 +13,8 @@ export default function CommandeErreur() {
 
     useEffect(() => {
         if (id) {
-            axios.get(`/api/orders/public/${id}`)
+            const orderNumber = sessionStorage.getItem(`order_num_${id}`) || '';
+            axios.get(`/api/orders/public/${id}`, { params: { orderNumber } })
                 .then(r => setOrder(r.data))
                 .catch(() => {});
         }

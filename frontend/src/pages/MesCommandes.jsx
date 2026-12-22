@@ -22,21 +22,23 @@ export default function MesCommandes() {
         failed:  { label: t('pay_failed'), color: '#9A7C7C' },
     };
     const [email, setEmail] = useState('');
+    const [orderNumber, setOrderNumber] = useState('');
     const [orders, setOrders] = useState(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
 
     const handleSearch = async (e) => {
         e.preventDefault();
-        if (!email.trim()) return;
+        if (!email.trim() || !orderNumber.trim()) return;
         setError('');
+        setOrders(null);
         setLoading(true);
         try {
-            const { data } = await axios.get(`/api/orders/email/${encodeURIComponent(email.trim())}`);
+            const { data } = await axios.post('/api/orders/search', { email: email.trim(), orderNumber: orderNumber.trim() });
             setOrders(data);
-            if (data.length === 0) setError(t('my_orders_empty'));
-        } catch {
-            setError(t('my_orders_error'));
+        } catch (err) {
+            const status = err.response?.status;
+            setError(status === 404 ? t('my_orders_empty') : status === 429 ? err.response.data.message : t('my_orders_error'));
         } finally {
             setLoading(false);
         }
@@ -58,13 +60,23 @@ export default function MesCommandes() {
                             <p className="font-lastica text-[7px] tracking-[4px] text-white/20 uppercase">{t('my_orders_find')}</p>
                             <div className="flex-1 h-px bg-white/[0.04]" />
                         </div>
-                        <form onSubmit={handleSearch} className="flex gap-3">
+                        <form onSubmit={handleSearch} className="flex flex-col sm:flex-row gap-3">
                             <input
                                 type="email"
+                                aria-label={t('my_orders_placeholder')}
                                 value={email}
                                 onChange={e => setEmail(e.target.value)}
                                 required
                                 placeholder={t('my_orders_placeholder')}
+                                className="flex-1 bg-[#080808] border border-white/[0.07] text-white/70 font-glacial text-sm px-4 py-3 outline-none focus:border-[#C9A84C]/30 transition-colors placeholder:text-white/15"
+                            />
+                            <input
+                                type="text"
+                                aria-label={t('my_orders_number')}
+                                value={orderNumber}
+                                onChange={e => setOrderNumber(e.target.value)}
+                                required
+                                placeholder={t('my_orders_number')}
                                 className="flex-1 bg-[#080808] border border-white/[0.07] text-white/70 font-glacial text-sm px-4 py-3 outline-none focus:border-[#C9A84C]/30 transition-colors placeholder:text-white/15"
                             />
                             <button type="submit" disabled={loading}
@@ -73,6 +85,7 @@ export default function MesCommandes() {
                                 {loading ? '…' : t('my_orders_search')}
                             </button>
                         </form>
+                        <p className="font-glacial text-xs text-white/40 mt-3">{t('my_orders_hint')}</p>
                         {error && <p className="font-glacial text-xs text-red-400/70 mt-3">{error}</p>}
                     </div>
 
@@ -123,6 +136,7 @@ export default function MesCommandes() {
                                                 {order.total.toLocaleString('fr-FR')} FCFA
                                             </span>
                                             <Link to={`/commande/succes/${order._id}`}
+                                                onClick={() => sessionStorage.setItem(`order_num_${order._id}`, order.order_number)}
                                                 className="font-lastica text-[7px] tracking-[2px] text-white/20 hover:text-white/50 border border-white/[0.05] hover:border-white/10 px-3 py-1.5 transition-all uppercase">
                                                 {t('my_orders_view')}
                                             </Link>

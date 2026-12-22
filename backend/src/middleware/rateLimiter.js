@@ -48,4 +48,13 @@ const paymentLimiter = rateLimit({
     legacyHeaders: false,
 });
 
-module.exports = { loginLimiter, formLimiter, newsletterLimiter, apiLimiter, paymentLimiter };
+/** Recherche de commandes par une cliente : 10 / 10 min par IP */
+const orderLookupLimiter = rateLimit({
+    windowMs: 10 * 60 * 1000,
+    max: 10,
+    message: tooManyMsg,
+    standardHeaders: true,
+    legacyHeaders: false,
+});
+
+module.exports = { orderLookupLimiter, loginLimiter, formLimiter, newsletterLimiter, apiLimiter, paymentLimiter };

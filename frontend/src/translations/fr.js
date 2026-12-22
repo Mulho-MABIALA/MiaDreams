@@ -240,7 +240,9 @@ export default {
     my_orders_find: 'Retrouver mes commandes',
     my_orders_placeholder: 'Votre email de commande',
     my_orders_search: 'CHERCHER',
-    my_orders_empty: 'Aucune commande trouvée pour cet email.',
+    my_orders_number: 'Numéro de commande (MIA-…)',
+    my_orders_hint: 'Le numéro figure dans votre e-mail de confirmation. Un seul suffit pour voir toutes vos commandes.',
+    my_orders_empty: 'Aucune commande ne correspond à cet email et à ce numéro.',
     my_orders_error: 'Une erreur est survenue. Vérifiez votre email et réessayez.',
     my_orders_view: 'Détails',
 

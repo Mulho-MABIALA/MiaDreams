@@ -7,6 +7,10 @@ const { notifyNewOrder, notifyOrderConfirmation, pushNewOrder, pushAdminNewOrder
 // Seuil sous lequel on alerte l'admin pour réapprovisionner
 const LOW_STOCK_THRESHOLD = 3;
 const authMiddleware = require('../middleware/auth');
+const { orderLookupLimiter } = require('../middleware/rateLimiter');
+
+// E-mail commun aux ventes de la caisse (routes/caisse.js)
+const COUNTER_EMAIL = /^comptoir@mia-?dreams\.com$/;
 
 /** Sanitise un string — enlève les caractères dangereux */
 const sanitize = (str) => typeof str === 'string' ? str.trim().substring(0, 500) : str;
@@ -159,11 +163,11 @@ router.get('/public/:id', async (req, res) => {
 
         // Anti-IDOR : le demandeur doit prouver qu'il connaît le numéro de commande
         const { orderNumber } = req.query;
-        if (!orderNumber || order.order_number !== orderNumber.toUpperCase().trim()) {
+        if (typeof orderNumber !== 'string' || order.order_number !== orderNumber.toUpperCase().trim()) {
             return res.status(403).json({ message: 'Accès non autorisé — numéro de commande requis' });
         }
 
-        res.json(order);
+        res.set('Cache-Control', 'private, no-store').json(order);
     } catch (e) { res.status(500).json({ message: e.message }); }
 });
 
@@ -176,18 +180,28 @@ router.get('/:id', authMiddleware, async (req, res) => {
     } catch (e) { res.status(500).json({ message: e.message }); }
 });
 
-// GET /api/orders/email/:email — historique par email (champs PII réduits)
-router.get('/email/:email', async (req, res) => {
+// POST /api/orders/search { email, orderNumber } — « Mes commandes »
+// L'e-mail seul ne suffit pas : il faut aussi le numéro d'une commande passée avec cet e-mail.
+router.post('/search', orderLookupLimiter, async (req, res) => {
     try {
-        const email = decodeURIComponent(req.params.email).toLowerCase().trim();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
-            return res.status(400).json({ message: 'Email invalide' });
+        const { email: rawEmail, orderNumber } = req.body || {};
+        if (typeof rawEmail !== 'string' || typeof orderNumber !== 'string')
+            return res.status(400).json({ message: 'E-mail et numéro de commande requis' });
+
+        const email  = rawEmail.toLowerCase().trim();
+        const number = orderNumber.toUpperCase().trim();
+
+        // Même réponse dans tous les cas d'échec, pour ne pas révéler lequel des deux est faux.
+        // Les ventes au comptoir partagent un même e-mail : elles sont exclues.
+        const known = !COUNTER_EMAIL.test(email)
+            && await Order.exists({ order_number: number, 'customer.email': email });
+        if (!known) return res.status(404).json({ message: 'Commande introuvable' });
 
         const orders = await Order.find({ 'customer.email': email })
             // Ne pas exposer l'adresse complète ni le téléphone (PII sensible)
             .select('order_number order_status payment_status items subtotal shipping_fee total createdAt payment_method')
             .sort({ createdAt: -1 }).limit(20);
-        res.json(orders);
+        res.set('Cache-Control', 'private, no-store').json(orders);
     } catch (e) { res.status(500).json({ message: e.message }); }
 });
 

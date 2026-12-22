@@ -28,15 +28,15 @@ function buildInvoiceHTML(order, company) {
     const remise      = Math.max(0, subtotal - order.total);
     const methodLabel = payLabel[order.payment_method] || order.payment_method || '—';
     const orderDate   = fmtDate(order.createdAt || new Date());
-    const clientName  = order.customer?.name && order.customer.name !== 'Client comptoir' ? order.customer.name : 'Client comptoir';
-    const clientPhone = order.customer?.phone || '';
-    const clientAddr  = order.customer?.address && order.customer.address !== 'Vente en boutique' ? order.customer.address : '';
+    const clientName  = esc(order.customer?.name || 'Client comptoir');
+    const clientPhone = esc(order.customer?.phone || '');
+    const clientAddr  = order.customer?.address && order.customer.address !== 'Vente en boutique' ? esc(order.customer.address) : '';
 
     const itemRows = order.items.map((i, idx) => `
         <tr class="${idx % 2 === 0 ? 'even' : 'odd'}">
             <td class="td-desc">
-                <span class="item-name">${i.name}</span>
-                ${i.size || i.color ? `<span class="item-attr">${[i.size, i.color].filter(Boolean).join(' · ')}</span>` : ''}
+                <span class="item-name">${esc(i.name)}</span>
+                ${i.size || i.color ? `<span class="item-attr">${esc([i.size, i.color].filter(Boolean).join(' · '))}</span>` : ''}
             </td>
             <td class="td-center">${i.quantity}</td>
             <td class="td-right">${fmt(i.price)}</td>
@@ -358,34 +358,23 @@ function buildInvoiceHTML(order, company) {
 }
 
 // ── GET /api/invoices/order/:id — Facture HTML depuis une commande ─────────────
-// Anti-IDOR : accès par ObjectId nécessite le numéro de commande en query param
-// (accessible via le lien WhatsApp généré côté admin qui inclut ?orderNumber=...)
+// La facture contient le nom, le téléphone et l'adresse : il faut l'identifiant ET le numéro
+// de la commande (lien généré par la caisse : ?orderNumber=...). Le numéro seul ne suffit pas.
 router.get('/order/:id', async (req, res) => {
+    const page = (title, msg) => `
+        <html lang="fr"><head><meta charset="UTF-8"/></head><body style="font-family:sans-serif;text-align:center;padding:60px;color:#6B7280;">
+          <h2>${title}</h2><p>${msg}</p>
+        </body></html>`;
+    res.set('Cache-Control', 'private, no-store');
     try {
         const { id } = req.params;
-        const isObjectId = /^[a-f\d]{24}$/i.test(id);
-        const order = isObjectId
-            ? await Order.findById(id)
-            : await Order.findOne({ order_number: id.toUpperCase() });
+        const { orderNumber } = req.query;
+        if (!/^[a-f\d]{24}$/i.test(id) || typeof orderNumber !== 'string')
+            return res.status(403).send(page('Accès non autorisé', 'Ce lien de facture est incomplet. Demandez un nouveau lien à la boutique.'));
 
-        if (!order) return res.status(404).send(`
-            <html><body style="font-family:sans-serif;text-align:center;padding:60px;color:#6B7280;">
-              <h2>Facture introuvable</h2><p>La commande n'existe pas ou a été supprimée.</p>
-            </body></html>
-        `);
-
-        // Si accès par ObjectId (énumérable), vérifier que le demandeur connaît le numéro
-        if (isObjectId) {
-            const { orderNumber } = req.query;
-            if (!orderNumber || order.order_number !== orderNumber.toUpperCase().trim()) {
-                return res.status(403).send(`
-                    <html><body style="font-family:sans-serif;text-align:center;padding:60px;color:#6B7280;">
-                      <h2>Accès non autorisé</h2>
-                      <p>Le numéro de commande est requis pour accéder à cette facture.</p>
-                    </body></html>
-                `);
-            }
-        }
+        const order = await Order.findById(id);
+        if (!order || order.order_number !== orderNumber.toUpperCase().trim())
+            return res.status(404).send(page('Facture introuvable', "La commande n'existe pas ou a été supprimée."));
 
         res.set('Content-Type', 'text/html; charset=utf-8');
         res.send(buildInvoiceHTML(order, await CompanyInfo.findOne().lean()));

@@ -7,7 +7,8 @@
  * Enchaîne :
  *   1. Vérification signature HMAC-SHA256 (GitHub → GITHUB_WEBHOOK_SECRET)
  *   2. git pull origin main
- *   3. npm install + npm run build  (reconstruit frontend/dist/)
+ *   3. npm install (backend) — frontend/dist est compilé en local et suivi par git :
+ *      toujours lancer « npm run build » avant de committer un changement du frontend
  *   4. touch tmp/restart.txt        (Passenger redémarre le process Node.js)
  *
  * Tout est journalisé dans /httpdocs/deploy.log
@@ -98,8 +99,7 @@ router.post('/', (req, res) => {
         `git -C "${APP_ROOT}" reset --hard origin/main`,
         // Installer les dépendances backend si nécessaire (nouveaux packages)
         `cd "${APP_ROOT}/backend" && ${npm} install --prefer-offline 2>&1`,
-        // Idem frontend + rebuild (--include=dev : Vite est omis par npm si NODE_ENV=production)
-        `cd "${APP_ROOT}/frontend" && ${npm} install --include=dev --prefer-offline 2>&1 && ${npm} run build 2>&1`,
+        // Pas de build ici : inutile (dist est dans git) et risque de dépasser le délai avant le redémarrage
     ].join(' && ');
 
     log(`Commandes : ${commands}`);
@@ -111,7 +111,7 @@ router.post('/', (req, res) => {
         shell:   true,
     }, (err, stdout, stderr) => {
         if (err) {
-            log(`❌ ÉCHEC :\n${stderr || err.message}`);
+            log(`❌ ÉCHEC${err.killed ? ' (délai de 5 min dépassé)' : ''} :\n${stderr || err.message}`);
             return;
         }
 

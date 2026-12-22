@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import { useCart } from '../context/CartContext';
 import { imgSrc } from '../utils/imgSrc';
 import { useLanguage } from '../context/LanguageContext';
+import PaymentLogos from '../components/PaymentLogos';
 
 const GOLD = '#C9A84C';
 
@@ -171,29 +172,8 @@ export default function Panier() {
                                 {/* Modes de paiement */}
                                 <div className="mt-6 pt-5 border-t border-white/[0.08]">
                                     <p className="font-lastica text-[9px] tracking-[3px] text-white/70 uppercase mb-3 text-center">{t('cart_payment_accepted')}</p>
-                                    <div className="flex items-center justify-center gap-3 flex-wrap">
-                                        {/* Wave */}
-                                        <div className="flex items-center gap-1 opacity-65 hover:opacity-90 transition-opacity">
-                                            <svg width="16" height="16" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="7" fill="#1D63ED"/><path d="M8 20c2-5 4-8 7-8s4 5 5 8 2 5 5 5 5-3 7-8" stroke="white" strokeWidth="3.5" strokeLinecap="round" fill="none"/></svg>
-                                            <span className="font-lastica text-[9px] tracking-[1px] text-white/70 uppercase">Wave</span>
-                                        </div>
-                                        <div className="w-px h-3 bg-white/[0.12]" />
-                                        {/* Orange Money */}
-                                        <div className="flex items-center gap-1 opacity-65 hover:opacity-90 transition-opacity">
-                                            <div style={{ width:16, height:16, background:'#FF6600', borderRadius:4 }} className="flex items-center justify-center">
-                                                <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3"><circle cx="12" cy="12" r="5"/></svg>
-                                            </div>
-                                            <span className="font-lastica text-[9px] tracking-[1px] text-white/70 uppercase">Orange</span>
-                                        </div>
-                                        <div className="w-px h-3 bg-white/[0.12]" />
-                                        {/* MTN */}
-                                        <div className="flex items-center gap-1 opacity-65 hover:opacity-90 transition-opacity">
-                                            <div style={{ width:16, height:16, background:'#FFCC00', borderRadius:4 }} className="flex items-center justify-center">
-                                                <span className="font-bold text-[7px] text-black leading-none">M</span>
-                                            </div>
-                                            <span className="font-lastica text-[9px] tracking-[1px] text-white/70 uppercase">MTN</span>
-                                        </div>
-                                        <div className="w-px h-3 bg-white/[0.12]" />
+                                    <PaymentLogos height={26} className="justify-center mb-3" />
+                                    <div className="flex items-center justify-center">
                                         {/* Espèces */}
                                         <div className="flex items-center gap-1 opacity-65 hover:opacity-90 transition-opacity">
                                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.75)" strokeWidth="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>

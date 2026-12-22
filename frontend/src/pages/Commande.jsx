@@ -200,7 +200,7 @@ export default function Commande() {
                                                         {m.label}
                                                     </p>
                                                     <p className="font-glacial text-sm text-white/55 leading-relaxed">{m.desc}</p>
-                                                    {m.id === 'paystack' && <PaymentLogos height={24} className="mt-2" />}
+                                                    {m.id === 'cinetpay' && <PaymentLogos height={24} className="mt-2" />}
                                                 </div>
 
                                                 {/* Radio */}

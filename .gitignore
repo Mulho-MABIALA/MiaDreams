@@ -30,3 +30,6 @@ coverage/
 docs/contrat-*
 guide-setup-lead-gen-*.md
 n8n-*.json
+
+# Documents privés à la racine (lettre, compte rendu client, RCCM)
+/*.pdf

@@ -25,12 +25,11 @@ export default function Temoignages() {
                 email:     form.email.trim(),
                 rating:    form.rating,
                 programme: form.programme.trim(),
-                message:   form.message.trim(),
-                is_approved: false,
+                content:   form.message.trim(),
             });
             setStatus('done');
         } catch (err) {
-            setErrorMsg(err.response?.data?.message || 'Une erreur est survenue.');
+            setErrorMsg(err.response?.data?.errors?.message || err.response?.data?.message || 'Une erreur est survenue.');
             setStatus('error');
         }
     };

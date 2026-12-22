@@ -4,6 +4,8 @@ const testimonialSchema = new mongoose.Schema({
     name:       { type: String, required: true },
     role:       String,
     company:    String,
+    email:      String, // privé : visible seulement dans l'admin
+    programme:  String, // programme ou produit acheté, visible seulement dans l'admin
     content:    { type: String, required: true },
     rating:     { type: Number, min: 1, max: 5, default: 5 },
     photo:      String,

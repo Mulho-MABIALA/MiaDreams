@@ -17,12 +17,12 @@ router.get('/', async (req, res) => {
 // POST /api/testimonials
 router.post('/', async (req, res) => {
     try {
-        const { name, role, company, rating, content } = req.body;
+        const { name, role, company, email, programme, rating, content } = req.body;
         if (!name || !content || !rating) {
             return res.status(422).json({ errors: { message: 'Nom, note et témoignage sont obligatoires.' } });
         }
 
-        await Testimonial.create({ name, role, company, rating: parseInt(rating), content, is_active: false });
+        await Testimonial.create({ name, role, company, email, programme, rating: parseInt(rating), content, is_active: false });
 
         pushAdminNotify({
             title: '⭐ Nouveau témoignage à valider',

@@ -1,6 +1,8 @@
 import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
 import { jsPDF } from 'jspdf';
+import { useApp } from '../../context/AppContext';
+import { shopContact } from '../../utils/company';
 
 const GOLD = '#C9A84C';
 
@@ -44,7 +46,11 @@ function Badge({ type, value }) {
 
 // ─── Facture / Invoice ────────────────────────────────────────────────────────
 
+// Les polices de jsPDF n'ont pas l'espace fine insécable : sans cela, « 1 000 » s'imprime « 1 /000 ».
+const pdfAmount = (n) => n.toLocaleString('fr-FR').replace(/\s/g, ' ');
+
 function InvoiceModal({ order, onClose }) {
+    const contact = shopContact(useApp()?.companyInfo);
     const printRef = useRef();
 
     const handlePrint = () => {
@@ -107,8 +113,8 @@ function InvoiceModal({ order, onClose }) {
         doc.text("MODE AFRICAINE D'EXCELLENCE", M, y + 5);
         doc.setFontSize(9);
         doc.setTextColor(136, 136, 136);
-        doc.text('Dakar, Sénégal', M, y + 11);
-        doc.text('contact@miadreams.com', M, y + 16);
+        doc.text(contact.address, M, y + 11);
+        doc.text(`${contact.email} · ${contact.phone}`, M, y + 16);
 
         // FACTURE (droite)
         doc.setFont('helvetica', 'normal');
@@ -189,10 +195,10 @@ function InvoiceModal({ order, onClose }) {
             }
             doc.setTextColor(100, 100, 100);
             doc.text(String(item.quantity), 130, y, { align: 'center' });
-            doc.text(`${item.price.toLocaleString('fr-FR')} F`, 158, y, { align: 'right' });
+            doc.text(`${pdfAmount(item.price)} F`, 158, y, { align: 'right' });
             doc.setFont('helvetica', 'bold');
             doc.setTextColor(26, 26, 26);
-            doc.text(`${(item.price * item.quantity).toLocaleString('fr-FR')} F`, W - M, y, { align: 'right' });
+            doc.text(`${pdfAmount(item.price * item.quantity)} F`, W - M, y, { align: 'right' });
             y += (item.size || item.color) ? 11 : 8;
             doc.setDrawColor(245, 245, 245);
             doc.line(M, y - 3, W - M, y - 3);
@@ -211,7 +217,7 @@ function InvoiceModal({ order, onClose }) {
         doc.setFontSize(13);
         doc.setTextColor(...gold);
         doc.text('TOTAL', 140, y);
-        doc.text(`${order.total.toLocaleString('fr-FR')} FCFA`, W - M, y, { align: 'right' });
+        doc.text(`${pdfAmount(order.total)} FCFA`, W - M, y, { align: 'right' });
 
         // Pied de page
         y = 275;
@@ -223,7 +229,7 @@ function InvoiceModal({ order, onClose }) {
         doc.setFontSize(7);
         doc.setTextColor(200, 200, 200);
         doc.text('Merci pour votre confiance', W / 2, y, { align: 'center' });
-        doc.text("MIA DREAMS & CO · Mode Africaine d'Excellence · Dakar, Sénégal", W / 2, y + 5, { align: 'center' });
+        doc.text(`MIA DREAMS & CO · Mode Africaine d'Excellence · ${contact.address}`, W / 2, y + 5, { align: 'center' });
 
         return doc;
     };
@@ -320,7 +326,7 @@ Merci pour votre confiance ! 🙏✨`;
                         <div>
                             <p style={{ fontSize: '20px', fontWeight: '800', letterSpacing: '5px', textTransform: 'uppercase' }}>MIA DREAMS & CO</p>
                             <p style={{ fontSize: '8px', letterSpacing: '4px', color: '#C9A84C', textTransform: 'uppercase', marginTop: '5px' }}>MODE AFRICAINE D'EXCELLENCE</p>
-                            <p style={{ fontSize: '11px', color: '#888', marginTop: '12px', lineHeight: '1.7' }}>Dakar, Sénégal<br/>contact@miadreams.com</p>
+                            <p style={{ fontSize: '11px', color: '#888', marginTop: '12px', lineHeight: '1.7' }}>{contact.address}<br/>{contact.email} · {contact.phone}</p>
                         </div>
                         <div style={{ textAlign: 'right' }}>
                             <p style={{ fontSize: '30px', fontWeight: '300', letterSpacing: '8px', color: '#C9A84C', textTransform: 'uppercase' }}>FACTURE</p>
@@ -386,7 +392,7 @@ Merci pour votre confiance ! 🙏✨`;
                     )}
                     <div style={{ textAlign: 'center', paddingTop: '24px', borderTop: '1px solid #f0f0f0' }}>
                         <p style={{ fontSize: '9px', letterSpacing: '3px', textTransform: 'uppercase', color: '#ccc' }}>Merci pour votre confiance</p>
-                        <p style={{ fontSize: '8px', letterSpacing: '2px', color: '#ddd', marginTop: '4px', textTransform: 'uppercase' }}>MIA DREAMS & CO · Mode Africaine d'Excellence · Dakar, Sénégal</p>
+                        <p style={{ fontSize: '8px', letterSpacing: '2px', color: '#ddd', marginTop: '4px', textTransform: 'uppercase' }}>MIA DREAMS & CO · Mode Africaine d'Excellence · {contact.address}</p>
                     </div>
                 </div>
             </div>

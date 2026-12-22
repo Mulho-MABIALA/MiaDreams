@@ -185,6 +185,10 @@ export default function AdminTestimonials() {
                                     </span>
                                 </div>
 
+                                {(t.email || t.programme) && (
+                                    <p className="text-xs text-[#9CA3AF] mb-1.5">Non publié : {[t.programme, t.email].filter(Boolean).join(' · ')}</p>
+                                )}
+
                                 <p className="text-sm text-[#6B7280] leading-relaxed">
                                     {expanded === t._id ? t.content : (t.content?.length > 120 ? t.content.slice(0, 120) + '…' : t.content)}
                                 </p>

@@ -3,6 +3,8 @@ import axios from 'axios';
 import { imgSrc } from '../../utils/imgSrc';
 import { fmt, fmtDate, inputCls } from '../../utils/formatters';
 import Spinner from '../../components/Spinner';
+import { useApp } from '../../context/AppContext';
+import { shopContact } from '../../utils/company';
 
 const GOLD  = '#C9A84C';
 const GREEN = '#22c55e';
@@ -15,7 +17,7 @@ const MODES = [
 const inp = inputCls;
 
 // ─── Ticket thermique (impression rapide) ─────────────────────────────────────
-function printReceipt(order, remiseMt) {
+function printReceipt(order, remiseMt, contact) {
     const LOGO    = 'https://mia-dreams.com/img/logo_MIA.png';
     const modeLbl = MODES.find(m => m.value === order.payment_method)?.label || order.payment_method;
     const now     = new Date();
@@ -163,7 +165,7 @@ function printReceipt(order, remiseMt) {
     <img class="logo-img" src="${LOGO}" alt="MIA DREAMS" onerror="this.style.display='none'"/>
     <div class="brand">MIA DREAMS</div>
     <div class="brand-co">&amp; CO — Maison de Mode Africaine</div>
-    <div class="brand-addr">Abidjan, Côte d'Ivoire · +225 XX XX XX XX<br/>www.miadreams.com</div>
+    <div class="brand-addr">${contact.address}<br/>${contact.phone}<br/>mia-dreams.com</div>
   </div>
 
   <hr class="sep"/>
@@ -218,8 +220,8 @@ function printReceipt(order, remiseMt) {
   <!-- Footer -->
   <div class="footer">
     <div class="footer-thanks">Merci pour votre confiance !</div>
-    <div class="footer-sub">Ce reçu est valide comme preuve d'achat<br/>MIA DREAMS &amp; CO — Abidjan, Côte d'Ivoire</div>
-    <div class="footer-web">www.miadreams.com</div>
+    <div class="footer-sub">Ce reçu est valide comme preuve d'achat<br/>MIA DREAMS &amp; CO — ${contact.address}</div>
+    <div class="footer-web">mia-dreams.com</div>
   </div>
 
   <!-- Bouton imprimer -->
@@ -271,6 +273,7 @@ _MIA DREAMS & CO — Abidjan, Côte d'Ivoire_`;
 // ═══════════════════════════════════════════════════════════════════════════════
 
 export default function AdminPOS() {
+    const contact = shopContact(useApp()?.companyInfo);
     const [products, setProducts]         = useState([]);
     const [search, setSearch]             = useState('');
     const [panier, setPanier]             = useState([]);
@@ -450,7 +453,7 @@ export default function AdminPOS() {
 
                         <div className="flex gap-3">
                             {/* Imprimer reçu rapide */}
-                            <button onClick={() => printReceipt(order, rm)}
+                            <button onClick={() => printReceipt(order, rm, contact)}
                                 className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl border border-[#E5E7EB] text-[#374151] text-sm font-medium hover:bg-[#F9FAFB] transition-all">
                                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>

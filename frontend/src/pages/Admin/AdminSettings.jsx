@@ -180,7 +180,7 @@ export default function AdminSettings() {
                         <Field label="Email de contact">
                             <input type="email" className={inp} value={company.email || ''}
                                 onChange={e => setCompany(p => ({ ...p, email: e.target.value }))}
-                                placeholder="contact@miadreams.com" />
+                                placeholder="contact@mia-dreams.com" />
                         </Field>
                         <Field label="Téléphone">
                             <input className={inp} value={company.phone || ''}

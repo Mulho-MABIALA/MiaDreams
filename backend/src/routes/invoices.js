@@ -3,6 +3,7 @@ const router      = express.Router();
 const crypto      = require('crypto');
 const TempInvoice = require('../models/TempInvoice');
 const Order       = require('../models/Order');
+const CompanyInfo = require('../models/CompanyInfo');
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 const fmt = (n) => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
@@ -12,7 +13,17 @@ const payLabel = { especes: 'Espèces', wave: 'Wave', orange_money: 'Orange Mone
 // ── HTML Invoice template ─────────────────────────────────────────────────────
 const LOGO_URL = 'https://mia-dreams.com/img/logo_MIA.png';
 
-function buildInvoiceHTML(order) {
+const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Coordonnées par défaut, tant que Admin → Paramètres n'est pas renseigné.
+const DEFAULT_ADDRESS = "Cité Promogim, Bingerville, Abidjan, Côte d'Ivoire";
+const DEFAULT_PHONE   = '+225 07 77 27 45 60';
+const DEFAULT_EMAIL   = 'contact@mia-dreams.com';
+
+function buildInvoiceHTML(order, company) {
+    const address     = esc(company?.address?.trim() || DEFAULT_ADDRESS);
+    const phone       = esc(company?.phone?.trim()   || DEFAULT_PHONE);
+    const email       = esc(company?.email?.trim()   || DEFAULT_EMAIL);
     const subtotal    = order.subtotal ?? order.total;
     const remise      = Math.max(0, subtotal - order.total);
     const methodLabel = payLabel[order.payment_method] || order.payment_method || '—';
@@ -257,7 +268,7 @@ function buildInvoiceHTML(order) {
       <div class="brand-text">
         <div class="brand-name">MIA DREAMS</div>
         <div class="brand-tagline">&amp; CO — Maison de Mode Africaine</div>
-        <div class="brand-addr">Abidjan, Côte d'Ivoire<br/>www.miadreams.com</div>
+        <div class="brand-addr">${address}<br/>${email} · ${phone}</div>
       </div>
     </div>
     <div class="invoice-info">
@@ -327,12 +338,12 @@ function buildInvoiceHTML(order) {
       <div class="footer-thanks">Merci pour votre confiance !</div>
       <div class="footer-sub">
         Ce document tient lieu de reçu et de facture.<br/>
-        MIA DREAMS &amp; CO — Abidjan, Côte d'Ivoire — www.miadreams.com
+        MIA DREAMS &amp; CO — ${address} — mia-dreams.com
       </div>
     </div>
     <div class="footer-right">
       <img class="footer-logo" src="${LOGO_URL}" alt="" onerror="this.style.display='none'"/>
-      <div class="footer-web">miadreams.com</div>
+      <div class="footer-web">mia-dreams.com</div>
     </div>
   </div>
 
@@ -377,7 +388,7 @@ router.get('/order/:id', async (req, res) => {
         }
 
         res.set('Content-Type', 'text/html; charset=utf-8');
-        res.send(buildInvoiceHTML(order));
+        res.send(buildInvoiceHTML(order, await CompanyInfo.findOne().lean()));
     } catch (err) {
         res.status(500).send(`<html><body><p>Erreur serveur</p></body></html>`);
     }
@@ -389,7 +400,8 @@ router.post('/upload', async (req, res) => {
         const { data: dataUri, filename } = req.body;
         if (!dataUri) return res.status(400).json({ message: 'Données PDF manquantes' });
 
-        const base64Data = dataUri.replace(/^data:application\/pdf;base64,/, '');
+        // jsPDF insère « ;filename=… » avant « ;base64, » : on retire tout l'en-tête
+        const base64Data = dataUri.replace(/^data:[^,]*,/, '');
         const buffer     = Buffer.from(base64Data, 'base64');
         const token      = crypto.randomBytes(20).toString('hex');
 

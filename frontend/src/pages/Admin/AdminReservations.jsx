@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { waNumber } from '../../utils/whatsapp';
 
 const GOLD = '#C9A84C';
 
@@ -44,8 +45,7 @@ function ReservationModal({ item, onClose, onUpdate }) {
         finally { setSaving(false); }
     };
 
-    const rawPhone = (item.phone || '').replace(/\D/g, '');
-    const phone = rawPhone.startsWith('221') ? rawPhone : rawPhone ? `221${rawPhone}` : '';
+    const phone = waNumber(item.phone);
     const waConfirm = encodeURIComponent(
 `Bonjour ${item.name} ! 👋
 
@@ -298,8 +298,7 @@ export default function AdminReservations() {
                     </div>
                 ) : filtered.map(item => {
                     const st = STATUS_CONFIG[item.status] || STATUS_CONFIG.pending;
-                    const rawPhone = (item.phone || '').replace(/\D/g, '');
-                    const waPhone = rawPhone.startsWith('221') ? rawPhone : rawPhone ? `221${rawPhone}` : '';
+                    const waPhone = waNumber(item.phone);
                     const quickWa = encodeURIComponent(`Bonjour ${item.name} ! 👋\n\nConcernant votre demande de *${item.service}* chez MIA DREAMS & CO :\n`);
 
                     return (

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
+import { waNumber } from '../../utils/whatsapp';
 import { imgSrc } from '../../utils/imgSrc';
 import { fmt, fmtDate, inputCls } from '../../utils/formatters';
 import Spinner from '../../components/Spinner';
@@ -352,8 +353,8 @@ export default function AdminPOS() {
     // ── Écran reçu ─────────────────────────────────────────────────────────────
     if (receipt) {
         const { order, remiseMt: rm } = receipt;
-        const hasPhone = order.customer?.phone?.replace(/\D/g, '').length >= 8;
-        const waPhone  = order.customer?.phone?.replace(/\D/g, '').replace(/^0/, '225');
+        const waPhone  = waNumber(order.customer?.phone);
+        const hasPhone = !!waPhone;
         const waText   = buildWhatsAppText(order, rm);
         const waHref   = hasPhone
             ? `https://wa.me/${waPhone}?text=${encodeURIComponent(waText)}`

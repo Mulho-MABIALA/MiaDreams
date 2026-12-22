@@ -1,10 +1,11 @@
 import { useApp } from '../context/AppContext';
+import { DEFAULT_PHONE } from '../utils/company';
 
 export default function WhatsAppButton() {
     const { companyInfo } = useApp();
 
     // Numéro dynamique depuis les paramètres (fallback sur le numéro CI par défaut)
-    const rawNumber = companyInfo?.whatsapp || companyInfo?.phone || '+221764639169';
+    const rawNumber = companyInfo?.whatsapp || companyInfo?.phone || DEFAULT_PHONE;
     const waNumber  = rawNumber.replace(/\D/g, ''); // ne garde que les chiffres
 
     if (!waNumber) return null;

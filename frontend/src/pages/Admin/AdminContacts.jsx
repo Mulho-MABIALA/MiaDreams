@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { waNumber } from '../../utils/whatsapp';
 
 const GOLD = '#C9A84C';
 
@@ -73,9 +74,8 @@ export default function AdminContacts() {
     };
 
     const buildWa = (item) => {
-        const raw = (item.phone || '').replace(/\D/g, '');
-        if (!raw) return null;
-        const phone = raw.startsWith('221') ? raw : `221${raw}`;
+        const phone = waNumber(item.phone);
+        if (!phone) return null;
         const text = encodeURIComponent(`Bonjour ${item.name} ! 👋\n\nMerci pour votre message concernant "${item.subject}".\n\n`);
         return `https://wa.me/${phone}?text=${text}`;
     };

@@ -16,7 +16,7 @@ const orderSchema = new mongoose.Schema({
     customer: {
         name:    { type: String, required: true },
         email:   { type: String, required: true },
-        phone:   { type: String, required: true },
+        phone:   { type: String, default: '' }, // facultatif en boutique ; exigé par POST /api/orders
         address: String,
         city:    String,
         country: { type: String, default: "Côte d'Ivoire" },
@@ -25,7 +25,8 @@ const orderSchema = new mongoose.Schema({
     shipping_fee:   { type: Number, default: 0 },
     total:          { type: Number, required: true },
     // Agrégateur actif : 'cinetpay'. 'paystack' / 'kkiapay' conservés pour les commandes historiques.
-    payment_method: { type: String, enum: ['paystack', 'kkiapay', 'wave', 'orange_money', 'free_money', 'cinetpay', 'cash'], required: true },
+    // 'especes' : vente au comptoir ; 'cash' : espèces à la livraison.
+    payment_method: { type: String, enum: ['paystack', 'kkiapay', 'wave', 'orange_money', 'free_money', 'cinetpay', 'cash', 'especes'], required: true },
     payment_status: { type: String, enum: ['pending', 'paid', 'failed', 'refunded'], default: 'pending' },
     payment_ref:    String,
     order_status:   { type: String, enum: ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'], default: 'pending' },

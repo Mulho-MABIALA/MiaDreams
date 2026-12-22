@@ -82,6 +82,7 @@ function formatItemsHtml(items) {
 }
 
 const PAYMENT_LABELS = {
+    especes:      '💵 Espèces',
     wave:         '🌊 Wave',
     orange_money: '🟠 Orange Money',
     free_money:   '💜 Free Money',

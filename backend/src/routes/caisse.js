@@ -120,7 +120,7 @@ router.post('/vente', async (req, res) => {
             items,
             customer: {
                 name:    customer?.name  || 'Client comptoir',
-                email:   customer?.email || 'comptoir@miadreams.com',
+                email:   customer?.email || 'comptoir@mia-dreams.com',
                 phone:   customer?.phone || '',
                 address: customer?.address || 'Vente en boutique',
             },
@@ -129,7 +129,9 @@ router.post('/vente', async (req, res) => {
             total,
             payment_method,
             notes: notes || '',
-            status: 'confirmed',   // vente directe = déjà confirmée
+            // Vente directe : confirmée et encaissée (l'entrée de caisse est créée plus bas)
+            order_status:   'confirmed',
+            payment_status: 'paid',
         });
 
         // 2. Décrémenter le stock

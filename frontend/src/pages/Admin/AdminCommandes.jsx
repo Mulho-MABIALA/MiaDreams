@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import axios from 'axios';
+import { waNumber } from '../../utils/whatsapp';
 import { jsPDF } from 'jspdf';
 import { useApp } from '../../context/AppContext';
 import { shopContact } from '../../utils/company';
@@ -31,6 +32,7 @@ const PAYMENT_METHOD_LABELS = {
     kkiapay:      'En ligne (Kkiapay)',
     cinetpay:     'En ligne (CinetPay)',
     cash:         'À la livraison',
+    especes:      'Espèces (boutique)',
 };
 
 function Badge({ type, value }) {
@@ -91,8 +93,7 @@ function InvoiceModal({ order, onClose }) {
     };
 
     const dateStr = new Date(order.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-    const rawPhone = (order.customer.phone || '').replace(/\D/g, '');
-    const phone = rawPhone.startsWith('221') ? rawPhone : rawPhone.startsWith('0') ? `221${rawPhone.slice(1)}` : `221${rawPhone}`;
+    const phone = waNumber(order.customer.phone); // vide → WhatsApp propose de choisir le contact
     const emailSubject = `Votre facture ${order.order_number} — MIA DREAMS & CO`;
 
     // ── Génère le PDF avec jsPDF et retourne la data URI base64 ──

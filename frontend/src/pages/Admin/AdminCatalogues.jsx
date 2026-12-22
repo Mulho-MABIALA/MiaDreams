@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
+import { waNumber } from '../../utils/whatsapp';
 import CrudPage from './_CrudPage';
 import { imgSrc } from '../../utils/imgSrc';
 
@@ -127,7 +128,7 @@ function StatsPanel() {
                                         </td>
                                         <td className="px-4 py-3 whitespace-nowrap">
                                             {d.whatsapp
-                                                ? <a href={`https://wa.me/${d.whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noreferrer"
+                                                ? <a href={`https://wa.me/${waNumber(d.whatsapp)}`} target="_blank" rel="noreferrer"
                                                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-colors"
                                                      style={{ background: '#25D36615', color: '#25D366', border: '1px solid #25D36630' }}
                                                      onMouseEnter={e => e.currentTarget.style.background='#25D36625'}
